@@ -12,6 +12,7 @@ trap 'rm -rf -- "$STAGING"' EXIT
 /usr/bin/ditto "$APP" "$STAGING/Yer Aç.app"
 ln -s /Applications "$STAGING/Applications"
 cp "$PROJECT/Resources/Install.txt" "$STAGING/Install.txt"
+cp "$PROJECT/LICENSE" "$STAGING/LICENSE.txt"
 /usr/bin/hdiutil create -volname "Yer Aç $VERSION" -srcfolder "$STAGING" -ov -format UDZO "$DMG"
 /usr/bin/hdiutil verify "$DMG"
 cd "$DIST"

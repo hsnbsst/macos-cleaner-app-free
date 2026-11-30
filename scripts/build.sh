@@ -29,6 +29,7 @@ else
 fi
 /usr/bin/strip -S -x "$APP/Contents/MacOS/YerAc"
 cp "$PROJECT/Resources/Info.plist" "$APP/Contents/Info.plist"
+cp "$PROJECT/LICENSE" "$APP/Contents/Resources/LICENSE.txt"
 for YERAC_LANGUAGE in en tr; do
     mkdir -p "$APP/Contents/Resources/$YERAC_LANGUAGE.lproj"
     cp "$PROJECT/Resources/$YERAC_LANGUAGE.lproj/InfoPlist.strings" "$APP/Contents/Resources/$YERAC_LANGUAGE.lproj/InfoPlist.strings"

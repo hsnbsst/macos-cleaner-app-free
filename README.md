@@ -81,4 +81,10 @@ Tests clean only owned temporary fixtures, never actual user files. Read-only CL
 
 `landing/index.html` is a standalone, responsive, Turkish/English page with inline styles and JavaScript. Upload it to any folder on your own site; no build tools, external assets, or GitHub Pages setup are needed. See [upload instructions](landing/YUKLEME.md). Download links point to the latest GitHub release.
 
+## License
+
+Yer Aç is distributed under the [MIT License](LICENSE). Copyright © 2026 KustaSoft.
+
+You may use, modify, and redistribute the software, including commercially, provided the copyright and license notices are retained. The software is provided without warranty; see the full license for the terms and limitations of liability.
+
 © 2026 KustaSoft · [kustasoft.com](https://kustasoft.com) · [info@kustasoft.com](mailto:info@kustasoft.com)

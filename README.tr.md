@@ -70,3 +70,9 @@ bash scripts/build.sh
 ## Tanıtım sayfası
 
 Kendi sitende barındırabileceğin bağımsız sayfa `landing/index.html` içindedir. Kurulum için [YUKLEME.md](landing/YUKLEME.md) dosyasına bak. GitHub Pages gerekmez.
+
+## Lisans
+
+Yer Aç, [MIT Lisansı](LICENSE) ile dağıtılır. Telif hakkı © 2026 KustaSoft.
+
+Telif hakkı ve lisans bildirimleri korunmak koşuluyla yazılım kullanılabilir, değiştirilebilir ve ticari amaçla da yeniden dağıtılabilir. Yazılım garanti verilmeden sunulur; koşullar ve sorumluluk sınırlamaları için lisansın tam metnine bakın.
