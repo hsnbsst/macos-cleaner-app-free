@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+Dist/
+.DS_Store
+.ui-test-root
+
+VERIFICATION.md
+ui-verification.json

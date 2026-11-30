@@ -1,0 +1,50 @@
+# Yer Aç
+
+macOS 14 ve sonrası için, Türkçe ve İngilizce kullanılabilen menü çubuğu disk temizleyicisi.
+
+## Yeni özellikler
+
+Ayarlar bölümünden **Sistem / Türkçe / English** dili seçilebilir. İsteğe bağlı **girişte otomatik açılma** ayarı macOS’un Giriş Öğeleri hizmetini kullanır. Uygulamayı önce Applications veya kullanıcı Applications klasörüne taşı. macOS onay istiyorsa ayarlardaki düğmeyle Giriş Öğeleri’ni aç. Bu seçenek dosya temizliğini otomatik çalıştırmaz.
+
+**Hakkında** bölümünde sürüm, [kustasoft.com](https://kustasoft.com), [info@kustasoft.com](mailto:info@kustasoft.com) ve kaynak kod bağlantıları bulunur.
+
+## Çalıştırma
+
+`Dist/Yer Aç.app` dosyasını aç. Uygulamalar klasörüne taşıyabilirsin. Menü çubuğunda boş disk alanı görünür. Panelde **Tara → öğeleri seç → Seçilenleri temizle** yolunu kullan. Silme öncesinde son bir özet ve onay gösterilir. Kendi kendine temizlik yapmaz.
+
+Disk alanı 3 saniyede bir okunur. Varsayılan uyarı eşiği %15 veya 20 GB boş alandır; eşik aşılınca menü çubuğu ve panel kırmızı uyarı verir. Ayarlardan değiştirilebilir. Bu gösterge disk depolamasıdır; RAM değildir.
+
+## Kapsam
+
+- npm indirme, Gradle derleme, Unity, Arduino staging, Android geçici kurulum ve seçilmiş uygulama önbellekleri.
+- Eklenen proje klasörlerinde tanınan Flutter ve Next.js derleme çıktıları. Varsayılan proje klasörü Masaüstü'dür.
+- Gelişmiş seçeneklerde Xcode cihaz destek dosyaları, en az 30 gündür değişmeyen eski MySQL `.err` günlükleri ve kapalı emülatörlerin test verileri.
+
+## Koruma
+
+- Kapsam sabit izin listesiyle sınırlıdır; sistem, uygulamalar, kurulu SDK/araçlar, belgeler, fotoğraflar ve gerçek veritabanı dosyaları için genel silme özelliği yoktur.
+- Kaynak projeler, Git'te takip edilen dosyalar, `.env`, anahtarlar, veritabanı dosyaları, yayın IPA/APK/AAB çıktıları, `.xcarchive` ve `.dSYM` arşivleri korunur. Önbelleklerin içine konmuş Git depoları da korunur.
+- Sembolik bağlantı kökleri ve değişmiş dosya kimlikleri reddedilir. İç sembolik bağlantılar izlenmez.
+- Silmeden önce kapsam, dosya kimliği, korunan dosyalar ve çalışan araçlar tekrar kontrol edilir. Kullanımdaki dosyalar atlanır.
+- Gelişmiş öğeler önerilen seçime dahil edilmez. Emülatör temizliği uygulama girişleri ve test kayıtlarını geri alınamaz biçimde siler.
+- MySQL çalışırken günlük temizliği yapılmaz. Sunucuyu uygulama kendiliğinden durdurmaz.
+- Yönetici doğrulaması isteğe bağlıdır. Yalnız doğrulanan sabit önbellek kapsamlarına veya eski `.err` dosyalarına uygulanabilir. Parola macOS penceresine girilir; uygulama parolayı almaz/kaydetmez.
+- Tarayıcı geçmişi, çerezler, oturumlar, Playwright/Rust araç kurulumları ve indirilen Gradle modülleri temizlenmez. Boş dosyalar yalnız izin verilen geçici kapsamlar içinde temizlenir.
+
+Silinen dosyalar Çöp Kutusu'na taşınmaz; bu yüzden yalnız yeniden oluşturulabilir dosyalar ve açıkça seçilen test verileri hedeflenir. Yer kazanımı disk boş alanı farkından ölçülür; APFS paylaşılan blokları ve çalışan uygulamalar nedeniyle tarama tahminiyle farklı olabilir. Sonuçlar `~/Library/Application Support/YerAc/history.json` içinde yerel saklanır. Ağ bağlantısı, hesap, analitik veya arka planda otomatik silme yoktur.
+
+## Derleme ve doğrulama
+
+Xcode / Swift 5.9+ gereklidir. Harici paket bağımlılığı yoktur.
+
+```sh
+swift test --disable-sandbox --cache-path .swiftpm/cache
+bash scripts/build.sh
+"Dist/Yer Aç.app/Contents/MacOS/YerAc" --disk-status
+```
+
+`bash scripts/build.sh --universal` Intel ve Apple Silicon içeren uygulamayı üretir. Ardından `bash scripts/create-dmg.sh` ile DMG ve SHA256 özetleri hazırlanır. Varsayılan derleme yalnız mevcut işlemci mimarisini kullanır. Yerel kullanım için ad-hoc imzalıdır; Apple noter onayıyla dağıtılmış bir ürün değildir. `Dist/YerAc-macOS.zip` uygulamanın arşividir. Testler yalnız geçici test klasörlerini temizler; gerçek kullanıcı dosyalarında otomatik temizlik testi yapılmaz.
+
+## Tanıtım sayfası
+
+Kendi sitende barındırabileceğin bağımsız sayfa `landing/index.html` içindedir. Kurulum için [YUKLEME.md](landing/YUKLEME.md) dosyasına bak. GitHub Pages gerekmez.

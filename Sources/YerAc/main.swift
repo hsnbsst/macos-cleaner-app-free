@@ -1,0 +1,80 @@
+import AppKit
+import SwiftUI
+import Combine
+import Carbon
+import YerAcCore
+
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+    let model = AppModel()
+    private var status: NSStatusItem!
+    private let popover = NSPopover()
+    private var timer: Timer?
+    private var subscriptions = Set<AnyCancellable>()
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if let identifier = Bundle.main.bundleIdentifier,
+           let other = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
+            other.activate(options: []); NSApp.terminate(nil); return
+        }
+        NSApp.setActivationPolicy(.accessory)
+        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        status.button?.target = self; status.button?.action = #selector(toggle)
+        popover.behavior = .transient; popover.animates = true
+        popover.contentSize = NSSize(width: 470, height: 640)
+        popover.contentViewController = NSHostingController(rootView: RootView(model: model))
+        model.$scanning.combineLatest(model.$cleaning).sink { [weak self] scanning, cleaning in
+            // Keep progress visible when a command or macOS authorization dialog
+            // temporarily changes focus. The menu icon can still close the panel.
+            self?.popover.behavior = scanning || cleaning ? .applicationDefined : .transient
+        }.store(in: &subscriptions)
+        model.statusChanged = { [weak self] in self?.refreshStatus() }
+        refreshStatus()
+        timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.model.updateDisk() }
+        }
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let launchedAtLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem || event?.paramDescriptor(forKeyword: keyAELaunchedAsLogInItem)?.booleanValue == true
+        if !launchedAtLogin {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                if self?.popover.isShown == false { self?.toggle() }
+            }
+        }
+    }
+    private func refreshStatus() {
+        guard let button = status?.button else { return }
+        let warning = model.warning
+        let image = NSImage(systemSymbolName: warning ? "exclamationmark.triangle.fill" : "externaldrive", accessibilityDescription: "Yer Aç")
+        image?.isTemplate = !warning
+        button.image = image
+        button.contentTintColor = warning ? .systemRed : .labelColor
+        button.imagePosition = .imageLeading
+        button.attributedTitle = NSAttributedString(string: L(" %@ boş", byteText(model.disk.available)), attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: warning ? .semibold : .regular),
+            .foregroundColor: warning ? NSColor.systemRed : NSColor.labelColor
+        ])
+        button.toolTip = L("Yer Aç · %@ · %@ boş", L("%%%ld dolu", Int(model.disk.usedFraction * 100)), byteText(model.disk.available))
+        button.setAccessibilityLabel(L("Yer Aç, %@ boş disk alanı%@", byteText(model.disk.available), warning ? L(", disk dolmak üzere") : ""))
+    }
+    @objc func toggle() {
+        guard let button = status.button else { return }
+        if popover.isShown { popover.performClose(nil) }
+        else { model.refreshLoginStatus(); NSApp.activate(ignoringOtherApps: true); popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY); popover.contentViewController?.view.window?.makeKey() }
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply { model.busy ? .terminateCancel : .terminateNow }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !popover.isShown { toggle() }; return false }
+}
+
+if CommandLine.arguments.contains("--disk-status") {
+    if let reading = DiskReading.current(), let data = try? JSONEncoder().encode(reading) { print(String(data: data, encoding: .utf8)!) }
+} else if CommandLine.arguments.contains("--scan-summary") {
+    let started = Date()
+    let output = Scanner(policy: SafetyPolicy()).scan()
+    let summary: [String: Any] = ["items": output.items.count, "safeBytes": output.items.filter { !$0.review }.reduce(Int64(0)) { $0 + $1.bytes }, "reviewBytes": output.items.filter(\.review).reduce(Int64(0)) { $0 + $1.bytes }, "protected": output.protectedCount, "notices": output.notices, "cancelled": output.cancelled, "flutterProjects": output.flutterProjects, "nextProjects": output.nextProjects, "directories": output.directoriesVisited, "seconds": Date().timeIntervalSince(started)]
+    if let data = try? JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys]) { print(String(data: data, encoding: .utf8)!) }
+} else {
+    MainActor.assumeIsolated {
+        let application = NSApplication.shared
+        let delegate = AppDelegate()
+        application.delegate = delegate
+        withExtendedLifetime(delegate) { application.run() }
+    }
+}

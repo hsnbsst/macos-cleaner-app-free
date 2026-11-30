@@ -1,0 +1,27 @@
+Yer Aç by KustaSoft — macOS 14+
+Intel + Apple Silicon / Türkçe + English
+
+ENGLISH
+1. Drag Yer Aç.app to Applications.
+2. Open it from Applications. Free disk space appears in the menu bar.
+3. In Settings, choose a language and optionally enable Launch at login.
+4. Scan, select items, and review the final deletion confirmation.
+
+This release is ad-hoc signed, not Apple-notarized. macOS may require you to
+approve a downloaded app in Privacy & Security. Only install if you trust
+the published source, or build it yourself.
+Apple guidance: https://support.apple.com/guide/mac-help/mh40616/mac
+
+TÜRKÇE
+1. Yer Aç.app dosyasını Applications (Uygulamalar) klasörüne sürükle.
+2. Uygulamalar'dan aç. Boş disk alanı menü çubuğunda görünür.
+3. Ayarlar'dan dili seçebilir ve Oturum açınca başlat'ı açabilirsin.
+4. Tara, öğeleri seç ve son silme özetini kontrol et.
+
+Bu sürüm yerel (ad-hoc) imzalıdır; Apple noter onayı yoktur. macOS,
+Gizlilik ve Güvenlik'ten onay vermeni isteyebilir. Yalnızca yayımlanan
+kaynağa güveniyorsan yükle veya kendin derle.
+
+Website: https://kustasoft.com
+Support: info@kustasoft.com
+Source: https://github.com/kustasoft/macos-cleaner-app-free

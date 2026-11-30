@@ -1,0 +1,3 @@
+"NSDesktopFolderUsageDescription" = "Find regenerable build outputs in the project folders you choose.";
+"NSDocumentsFolderUsageDescription" = "Find temporary build files in the project folders you add.";
+"NSDownloadsFolderUsageDescription" = "Find temporary build files in the project folders you add.";

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>YerAc</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.kustasoft.yerac</string>
+	<key>CFBundleName</key>
+	<string>Yer Aç</string>
+	<key>CFBundleDisplayName</key>
+	<string>Yer Aç</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.1.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Seçtiğin projelerdeki yeniden oluşturulabilir derleme çıktılarını bulmak için.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Eklediğin proje klasörlerindeki geçici derleme dosyalarını bulmak için.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Eklediğin proje klasörlerindeki geçici derleme dosyalarını bulmak için.</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>tr</string>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 KustaSoft</string>
+</dict>
+</plist>
