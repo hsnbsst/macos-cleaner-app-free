@@ -29,7 +29,10 @@ import YerAcCore
         model.statusChanged = { [weak self] in self?.refreshStatus() }
         refreshStatus()
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.model.updateDisk() }
+            Task { @MainActor in
+                self?.model.updateDisk()
+                if self?.popover.isShown == true, self?.model.page == 4 { self?.model.updateSystem() }
+            }
         }
         let event = NSAppleEventManager.shared().currentAppleEvent
         let launchedAtLogin = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem || event?.paramDescriptor(forKeyword: keyAELaunchedAsLogInItem)?.booleanValue == true
@@ -63,7 +66,12 @@ import YerAcCore
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !popover.isShown { toggle() }; return false }
 }
 
-if CommandLine.arguments.contains("--disk-status") {
+if CommandLine.arguments.contains("--system-status") {
+    let monitor = SystemMonitor()
+    _ = monitor.sample(includeProcesses: false)
+    Thread.sleep(forTimeInterval: 0.2)
+    if let data = try? JSONEncoder().encode(monitor.sample(includeProcesses: false)) { print(String(data: data, encoding: .utf8)!) }
+} else if CommandLine.arguments.contains("--disk-status") {
     if let reading = DiskReading.current(), let data = try? JSONEncoder().encode(reading) { print(String(data: data, encoding: .utf8)!) }
 } else if CommandLine.arguments.contains("--scan-summary") {
     let started = Date()

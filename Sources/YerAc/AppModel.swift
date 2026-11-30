@@ -14,11 +14,23 @@ import YerAcCore
     @Published var progress = ""
     @Published var hasScanned = false
     @Published var protectedCount = 0
-    @Published var page = 0
+    @Published var page = 0 { didSet { if page == 4 { updateSystem() } } }
+    @Published var system = SystemReading()
+    @Published var cpuHistory: [Double] = []
+    @Published var downloadHistory: [Double] = []
+    @Published var uploadHistory: [Double] = []
+    @Published var trashSnapshot: TrashSnapshot?
+    @Published var trashSelected = Set<String>()
+    @Published var trashError: String?
+    @Published var trashResult: CleanupRecord?
+    private let monitor = SystemMonitor()
+    private let monitorQueue = DispatchQueue(label: "com.kustasoft.yerac.monitor", qos: .utility)
+    private var samplingSystem = false
     @Published var language: AppLanguage {
         didSet {
             UserDefaults.standard.set(language.rawValue, forKey: "appLanguage")
             items.removeAll(); selected.removeAll(); notices.removeAll(); hasScanned = false
+            trashError = nil; trashResult = nil
             statusChanged?()
         }
     }
@@ -98,6 +110,50 @@ import YerAcCore
     }
     func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }
     func updateDisk() { if let value = DiskReading.current() { disk = value }; statusChanged?() }
+    func updateSystem() {
+        guard !samplingSystem else { return }; samplingSystem = true
+        let monitor = self.monitor
+        monitorQueue.async { [weak self] in
+            let reading = monitor.sample()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.system = reading; self.samplingSystem = false
+                if let cpu = reading.cpu { self.cpuHistory = Array((self.cpuHistory + [cpu.used]).suffix(40)) }
+                if let network = reading.network {
+                    self.downloadHistory = Array((self.downloadHistory + [network.download]).suffix(40))
+                    self.uploadHistory = Array((self.uploadHistory + [network.upload]).suffix(40))
+                }
+            }
+        }
+    }
+    var trashChosen: [TrashItem] { trashSnapshot?.items.filter { trashSelected.contains($0.id) } ?? [] }
+    var trashBytes: Int64 { trashChosen.reduce(0) { $0 + $1.bytes } }
+    func scanTrash() {
+        guard !busy else { return }
+        scanning = true; trashSelected.removeAll(); trashSnapshot = nil; trashError = nil; trashResult = nil
+        let token = Cancellation(); cancellation = token
+        Task.detached(priority: .utility) { [self] in
+            do {
+                let snapshot = try TrashManager().scan(cancellation: token)
+                await MainActor.run { self.trashSnapshot = snapshot; self.scanning = false }
+            } catch { await MainActor.run { self.trashError = error.localizedDescription; self.scanning = false } }
+        }
+    }
+    func cleanTrash() {
+        guard !busy, let snapshot = trashSnapshot, !trashChosen.isEmpty else { return }
+        let selected = trashSelected, token = Cancellation(); cancellation = token; cleaning = true
+        Task.detached(priority: .utility) { [self] in
+            let record = TrashManager().clean(snapshot, selected: selected, cancellation: token)
+            await MainActor.run {
+                self.cleaning = false; self.trashResult = record; self.trashSnapshot = nil; self.trashSelected.removeAll()
+                self.saveHistory(record); self.updateDisk()
+            }
+        }
+    }
+    private func saveHistory(_ record: CleanupRecord) {
+        history.insert(record, at: 0); history = Array(history.prefix(30))
+        if let data = try? JSONEncoder().encode(history) { try? data.write(to: historyURL, options: .atomic) }
+    }
     func toggle(_ item: Candidate) { if selected.contains(item.id) { selected.remove(item.id) } else { selected.insert(item.id) } }
     func selectRecommended() { selected = Set(visible.filter { !$0.review }.map(\.id)) }
     func cancel() { cancellation?.cancel() }
@@ -132,8 +188,7 @@ import YerAcCore
                 self.cleaning = false; self.lastResult = record; self.selected.removeAll()
                 // A fresh scan is required after any deletion. Never reuse stale file identities.
                 self.items.removeAll(); self.hasScanned = false
-                self.history.insert(record, at: 0); self.history = Array(self.history.prefix(30))
-                if let data = try? JSONEncoder().encode(self.history) { try? data.write(to: self.historyURL, options: .atomic) }
+                self.saveHistory(record)
                 self.updateDisk()
             }
         }

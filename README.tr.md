@@ -14,6 +14,16 @@ Ayarlar bölümünden **Sistem / Türkçe / English** dili seçilebilir. İsteğ
 
 Disk alanı 3 saniyede bir okunur. Varsayılan uyarı eşiği %15 veya 20 GB boş alandır; eşik aşılınca menü çubuğu ve panel kırmızı uyarı verir. Ayarlardan değiştirilebilir. Bu gösterge disk depolamasıdır; RAM değildir.
 
+## İzle ve Çöp Kutusu
+
+**İzle** sekmesi; CPU kullanımı, RAM, kullanılabilir/kablolu/sıkıştırılmış bellek, takas alanı, macOS bellek baskısı, pil ve güç durumu, ağ trafiği, çalışma süresi, ısı durumu ve en çok yerleşik bellek kullanan süreçleri gösterir. Yalnız İzle paneli açıkken 3 saniyede bir örneklenir; grafikler en fazla 40 örneği bellekte tutar. Etkinlik Monitörü’ne geçiş düğmesi vardır; uygulamalar zorla kapatılmaz ve RAM zorla boşaltılmaz.
+
+Pil sağlık durumu ve pil sıcaklığı yalnız macOS güç kaynağı API’si bildirirse görünür. Eksik veriler “Bilgi yok” olarak gösterilir. Isı durumu CPU sıcaklığı veya disk sağlık yüzdesi değildir. Ağ göstergeleri etkin `en*` arayüzlerinin trafik farklarıdır; internet hız testi değildir. RSS süreç belleği paylaşılan sayfalar içerdiğinden toplam RAM ile birebir toplanmaz.
+
+**Çöp** sekmesi yalnız mevcut kullanıcının Mac’teki `~/.Trash` klasörünü inceler; harici disk çöpleri dahil değildir. Öğeler kendiliğinden seçilmez. Silmeden önce seçim, kalıcı silme kabulü ve son onay gerekir. Bu öğeler belgeler/fotoğraflar içerebilir; seçtiğin çöp öğeleri için önbelleklerdeki kaynak dosya koruması uygulanmaz.
+
+Yeni manifest ve dosya kimlikleri doğrulanır. Değişmiş öğeler, bağlantı kökleri, başka dosya sistemleri ve okunamayan içerik reddedilir. Sembolik bağlantıların hedefleri takip edilmez. Sonradan gelen ve seçilmemiş öğeler korunur. Çöp için yönetici yardımcısı kullanılmaz. macOS izin vermiyorsa uygulama durumu bildirir; gerekirse Tam Disk Erişimi’ni kendin etkinleştirip uygulamayı yeniden açabilirsin. Silme kalıcıdır; gerçek çöp üzerinde otomatik silme testi yapılmaz.
+
 ## Kapsam
 
 - npm indirme, Gradle derleme, Unity, Arduino staging, Android geçici kurulum ve seçilmiş uygulama önbellekleri.
@@ -22,7 +32,7 @@ Disk alanı 3 saniyede bir okunur. Varsayılan uyarı eşiği %15 veya 20 GB bo�
 
 ## Koruma
 
-- Kapsam sabit izin listesiyle sınırlıdır; sistem, uygulamalar, kurulu SDK/araçlar, belgeler, fotoğraflar ve gerçek veritabanı dosyaları için genel silme özelliği yoktur.
+- Kapsam sabit izin listesiyle sınırlıdır; sistem, uygulamalar ve kurulu SDK/araçlar için genel silme özelliği yoktur. Belgeler, fotoğraflar ve veritabanları yalnız açıkça seçilen Çöp Kutusu öğeleri içindeyse kalıcı silinebilir.
 - Kaynak projeler, Git'te takip edilen dosyalar, `.env`, anahtarlar, veritabanı dosyaları, yayın IPA/APK/AAB çıktıları, `.xcarchive` ve `.dSYM` arşivleri korunur. Önbelleklerin içine konmuş Git depoları da korunur.
 - Sembolik bağlantı kökleri ve değişmiş dosya kimlikleri reddedilir. İç sembolik bağlantılar izlenmez.
 - Silmeden önce kapsam, dosya kimliği, korunan dosyalar ve çalışan araçlar tekrar kontrol edilir. Kullanımdaki dosyalar atlanır.

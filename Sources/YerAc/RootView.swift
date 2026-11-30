@@ -13,16 +13,19 @@ struct RootView: View {
             header
             Divider().opacity(0.5)
             HStack(spacing: 4) {
+                tab(L("İzle"), symbol: "chart.xyaxis.line", page: 4)
                 tab(L("Temizlik"), symbol: "sparkles", page: 0)
+                tab(L("Çöp"), symbol: "trash", page: 5)
                 tab(L("Geçmiş"), symbol: "clock.arrow.circlepath", page: 1)
                 tab(L("Ayarlar"), symbol: "slider.horizontal.3", page: 2)
-                tab(L("Hakkında"), symbol: "info.circle", page: 3)
             }.padding(.horizontal, 18).padding(.vertical, 10)
             Group {
                 switch model.page {
                 case 1: history
                 case 2: settings
                 case 3: about
+                case 4: MonitorView(model: model)
+                case 5: TrashView(model: model)
                 default: cleaning
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -75,7 +78,7 @@ struct RootView: View {
     }
     private func tab(_ title: String, symbol: String, page: Int) -> some View {
         Button { model.page = page } label: {
-            Label(title, systemImage: symbol).font(.system(size: 12, weight: .medium)).frame(maxWidth: .infinity).padding(.vertical, 8)
+            VStack(spacing: 4) { Image(systemName: symbol); Text(title) }.font(.system(size: 11, weight: .medium)).frame(maxWidth: .infinity).padding(.vertical, 7)
                 .background(model.page == page ? mint.opacity(0.13) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
         }.buttonStyle(.plain).foregroundStyle(model.page == page ? mint : .secondary)
     }
@@ -170,7 +173,7 @@ struct RootView: View {
                 settingSection(L("Dil")) {
                     Picker(L("Dil"), selection: $model.language) {
                         ForEach(AppLanguage.allCases) { language in Text(language.title).tag(language) }
-                    }.pickerStyle(.menu).disabled(model.busy)
+                    }.pickerStyle(.menu).id(model.language).disabled(model.busy)
                 }
                 settingSection(L("Başlangıç")) {
                     Toggle(L("Oturum açınca başlat"), isOn: Binding(get: { model.loginEnabled }, set: { model.setLoginEnabled($0) }))
@@ -202,6 +205,7 @@ struct RootView: View {
                 }
                 Text(L("Yer Aç, dosyalarını internete göndermez ve kendiliğinden temizlik yapmaz. Tarayıcı geçmişine, çerezlere ve çalışan araç kurulumlarına dokunmaz."))
                     .font(.caption).foregroundStyle(.secondary)
+                Button { model.page = 3 } label: { Label(L("Hakkında"), systemImage: "info.circle") }.buttonStyle(.bordered)
             }.padding(.horizontal, 20).padding(.vertical, 10)
         }
     }
@@ -234,7 +238,7 @@ struct RootView: View {
                     Text("Yer Aç").font(.system(size: 24, weight: .bold, design: .rounded))
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "2"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "3"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {
