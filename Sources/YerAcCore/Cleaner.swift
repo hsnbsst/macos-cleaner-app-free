@@ -49,13 +49,13 @@ public final class Cleaner {
                     }
                 case .simulator(let id, let unavailable):
                     let result = Command.run("/usr/bin/xcrun", ["simctl", "list", "devices", "--json"], timeout: 20)
-                    guard let obj = try? JSONSerialization.jsonObject(with: result.data) as? [String: Any], let groups = obj["devices"] as? [String: [[String: Any]]],
+                    guard result.status == 0, let obj = try? JSONSerialization.jsonObject(with: result.data) as? [String: Any], let groups = obj["devices"] as? [String: [[String: Any]]],
                           let current = groups.values.flatMap({ $0 }).first(where: { $0["udid"] as? String == id }),
                           current["state"] as? String == "Shutdown", (current["isAvailable"] as? Bool ?? false) == !unavailable else { throw CleanupError.changed }
                     guard Command.run("/usr/bin/xcrun", ["simctl", unavailable ? "delete" : "erase", id], timeout: 180).status == 0 else { throw CleanupError.command }
                 case .android(let name):
                     let avd = URL(fileURLWithPath: item.path), ini = avd.deletingLastPathComponent().appendingPathComponent(name + ".ini")
-                    guard let text = try? String(contentsOf: ini, encoding: .utf8), text.split(separator: "\n").contains(Substring("path=\(avd.path)")), policy.hasNoSymlinkAncestors(ini) else { throw CleanupError.unsafe }
+                    guard let data = LocalFiles.read(ini, limit: 64_000), let text = String(data: data, encoding: .utf8), text.split(separator: "\n").contains(Substring("path=\(avd.path)")), policy.hasNoSymlinkAncestors(ini) else { throw CleanupError.unsafe }
                     try FileManager.default.removeItem(at: avd)
                     try FileManager.default.removeItem(at: ini)
                 }

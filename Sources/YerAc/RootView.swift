@@ -205,6 +205,10 @@ struct RootView: View {
                     Button(L("Klasör ekle…")) { model.chooseRoot() }.disabled(model.busy)
                     Text(L("Yalnızca tanınan Flutter ve Next.js derleme klasörleri incelenir. Sembolik bağlantılar izlenmez. Boş dosyalar da sadece bu güvenli kapsamda silinir.")).font(.caption).foregroundStyle(.secondary)
                 }
+                settingSection(L("Tarama raporu")) {
+                    Text(L("Son Temizlik taramasının disk, RAM ve takas sayaçları yalnız bu Mac’te saklanır. Dosya adları veya içerikleri kaydedilmez.")).font(.caption).foregroundStyle(.secondary)
+                    Button(L("Son tarama raporunu kopyala")) { model.copyScanReport() }.disabled(model.scanReport == nil || model.busy)
+                }
                 Text(L("Yer Aç, dosyalarını internete göndermez ve kendiliğinden temizlik yapmaz. Tarayıcı geçmişine, çerezlere ve çalışan araç kurulumlarına dokunmaz."))
                     .font(.caption).foregroundStyle(.secondary)
                 Button { model.page = 3 } label: { Label(L("Hakkında"), systemImage: "info.circle") }.buttonStyle(.bordered)
@@ -240,7 +244,7 @@ struct RootView: View {
                     Text("Yer Aç").font(.system(size: 24, weight: .bold, design: .rounded))
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "4"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.1", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "5"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

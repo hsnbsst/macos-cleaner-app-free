@@ -12,6 +12,16 @@ The menu bar displays available disk storage, refreshed every three seconds. The
 
 In Settings you can choose **System / Türkçe / English**, add project folders, and optionally enable **launch at login**. Install the app in `/Applications` or `~/Applications` first. If macOS requires approval, use the button to open Login Items settings. Login launch starts the menu bar app without opening its panel or performing cleanup. About contains version details, website, support email, and source links.
 
+## Scan resource protection (1.3.1)
+
+The Clean scan is metadata-first and bounded: 45 seconds overall between filesystem calls, 100,000 inspected entries overall, 50,000 entries / 20 seconds per cleanup tree, 4,096 direct directory children and protected paths. An incompletely verified cleanup tree is skipped rather than offered for deletion. Filesystem/permission calls may remain blocked longer; Cancel releases the read-only UI and ignores the eventual result. Another scan is prevented while that worker remains pending.
+
+The scan stops if free space falls below 5 GB, decreases by more than 256 MB from its starting value, or app RSS exceeds 512 MiB / increases by more than 256 MiB. Checks run during traversal and a 0.5-second UI watchdog. These are protective thresholds, not a reservation of disk space or proof that the app caused a change; other apps can use disk and RAM concurrently. No hard memory or disk quota is imposed by macOS.
+
+Each directory iteration releases temporary Cocoa objects. Project manifests and helper output have size limits checked before consumption. Known cloud paths and dataless placeholders are skipped. The scan reads existing simulator records without starting `xcrun` or CoreSimulator. Only locally recorded stopped devices can appear; unavailable simulator discovery is no longer performed during scanning. Simulator state is checked live only after explicit cleanup confirmation.
+
+**Settings → Copy last scan report** copies aggregate before/after free-disk, app RSS, global swap, peak RSS, traversal counts, elapsed time and stop reason. One small JSON report overwrites `~/Library/Application Support/YerAc/scan-diagnostics.json`; no filenames or file contents are stored, and nothing is uploaded. Global swap or free-space changes alone do not establish a cause. For a disk-growth issue, quit 1.3.0 and update before scanning again; this release does not automatically delete swap or recover space already consumed.
+
 ## System monitor
 
 The Monitor tab samples CPU usage, physical RAM, available memory, wired/compressed memory, swap, OS-reported memory pressure, battery charge/power status, network traffic, uptime, thermal state, and the largest resident-memory processes. CPU and network charts retain up to 40 samples in memory. Sampling runs while the Monitor panel is visible, every three seconds. Activity Monitor can be opened for further process management; the app does not force-quit processes or purge RAM.

@@ -14,6 +14,11 @@ import YerAcCore
     @Published var progress = ""
     @Published var hasScanned = false
     @Published var protectedCount = 0
+    @Published var scanReport: ScanReport?
+    private var cleanupScanInFlight = false
+    private var cleanupGeneration: UUID?
+    private var cleanupGuard: ScanGuard?
+    private var cleanupWatchdog: Task<Void, Never>?
     @Published var page = 0 { didSet { if page == 4 { updateSystem() } } }
     @Published var system = SystemReading()
     @Published var cpuHistory: [Double] = []
@@ -61,6 +66,7 @@ import YerAcCore
     var statusChanged: (() -> Void)?
     private var cancellation: Cancellation?
     private let historyURL: URL
+    private let reportURL: URL
 
     init() {
         let defaults = UserDefaults.standard
@@ -83,6 +89,11 @@ import YerAcCore
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.appendingPathComponent("YerAc")
         try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         historyURL = support.appendingPathComponent("history.json")
+        reportURL = support.appendingPathComponent("scan-diagnostics.json")
+        if let data = LocalFiles.read(reportURL, limit: 64_000) {
+            let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .secondsSince1970
+            scanReport = try? decoder.decode(ScanReport.self, from: data)
+        }
         if let data = try? Data(contentsOf: historyURL), let records = try? JSONDecoder().decode([CleanupRecord].self, from: data) { history = records }
         refreshLoginStatus()
     }
@@ -154,7 +165,7 @@ import YerAcCore
         }
     }
     func scanReview() {
-        guard !busy else { return }
+        guard !busy, !cleanupScanInFlight else { return }
         guard !reviewScanInFlight else {
             var output = ReviewScan(); output.notices = [L("Önceki macOS erişim isteği hâlâ bekliyor. İzin penceresini yanıtla veya uygulamayı yeniden aç.")]; reviewScan = output; return
         }
@@ -173,7 +184,7 @@ import YerAcCore
         }
     }
     func moveReviewedToTrash() {
-        guard !busy, !reviewChosen.isEmpty else { return }
+        guard !busy, !cleanupScanInFlight, !reviewScanInFlight, !reviewChosen.isEmpty else { return }
         let items = reviewChosen, token = Cancellation(); cancellation = token; cleaning = true
         Task.detached(priority: .utility) { [self] in
             let result = ReviewManager().moveToTrash(items, cancellation: token)
@@ -186,7 +197,7 @@ import YerAcCore
     }
     var trashBytes: Int64 { trashChosen.reduce(0) { $0 + $1.bytes } }
     func scanTrash() {
-        guard !busy else { return }
+        guard !busy, !cleanupScanInFlight, !reviewScanInFlight else { return }
         scanning = true; trashSelected.removeAll(); trashSnapshot = nil; trashError = nil; trashResult = nil
         let token = Cancellation(); cancellation = token
         Task.detached(priority: .utility) { [self] in
@@ -197,7 +208,7 @@ import YerAcCore
         }
     }
     func cleanTrash() {
-        guard !busy, let snapshot = trashSnapshot, !trashChosen.isEmpty else { return }
+        guard !busy, !cleanupScanInFlight, !reviewScanInFlight, let snapshot = trashSnapshot, !trashChosen.isEmpty else { return }
         let selected = trashSelected, token = Cancellation(); cancellation = token; cleaning = true
         Task.detached(priority: .utility) { [self] in
             let record = TrashManager().clean(snapshot, selected: selected, cancellation: token)
@@ -215,6 +226,10 @@ import YerAcCore
     func selectRecommended() { selected = Set(visible.filter { !$0.review }.map(\.id)) }
     func cancel() {
         cancellation?.cancel()
+        if let budget = cleanupGuard {
+            budget.cancel()
+            stopCleanupScan(budget)
+        }
         if reviewScanning {
             // A synchronous macOS permission/directory request cannot be aborted
             // by a cancellation token. Release the read-only UI immediately and
@@ -226,24 +241,61 @@ import YerAcCore
 
     func scan() {
         guard !busy else { return }
+        guard !cleanupScanInFlight, !reviewScanInFlight else {
+            notices = [L("Önceki macOS erişim isteği hâlâ bekliyor. İzin penceresini yanıtla veya uygulamayı yeniden aç.")]; return
+        }
         scanning = true; hasScanned = true; selected.removeAll(); lastResult = nil; progress = L("Önbellekler kontrol ediliyor…")
-        let token = Cancellation(), policy = self.policy
-        cancellation = token
+        items.removeAll(); notices.removeAll(); protectedCount = 0
+        let token = Cancellation(), policy = self.policy, generation = UUID(), budget = ScanGuard(path: policy.home.path)
+        cancellation = token; cleanupGuard = budget; cleanupGeneration = generation; cleanupScanInFlight = true
+        saveScanReport(budget.report)
+        cleanupWatchdog = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                guard let self, self.cleanupGeneration == generation else { return }
+                if !budget.check(force: true) { token.cancel(); self.stopCleanupScan(budget); return }
+            }
+        }
         Task.detached(priority: .utility) { [self] in
-            let output = Scanner(policy: policy, cancellation: token).scan { text in
-                Task { @MainActor in self.progress = text }
+            let output = Scanner(policy: policy, cancellation: token, resourceGuard: budget).scan { text in
+                Task { @MainActor in if self.cleanupGeneration == generation { self.progress = text } }
             }
             await MainActor.run {
-                self.items = output.items
-                self.notices = output.notices + (output.cancelled ? [L("Tarama durduruldu; sonuçlar eksik olabilir.")] : [])
+                self.cleanupScanInFlight = false
+                guard self.cleanupGeneration == generation else { return }
+                self.cleanupWatchdog?.cancel(); self.cleanupWatchdog = nil
+                self.cleanupGuard = nil; self.cleanupGeneration = nil
+                self.items = output.cancelled ? [] : output.items
+                self.notices = output.notices
+                if let report = output.report { self.saveScanReport(report) }
                 self.protectedCount = output.protectedCount; self.scanning = false
                 self.progress = output.cancelled ? L("Tarama durduruldu.") : L("Tarama tamamlandı.")
                 self.updateDisk()
             }
         }
     }
+    private func stopCleanupScan(_ budget: ScanGuard) {
+        cleanupWatchdog?.cancel(); cleanupWatchdog = nil
+        cleanupGuard = nil; cleanupGeneration = nil; scanning = false
+        items.removeAll(); selected.removeAll()
+        let report = budget.report
+        notices = [(report.stop ?? .cancelled).message]
+        progress = L("Tarama durduruldu.")
+        saveScanReport(report); updateDisk()
+    }
+    private func saveScanReport(_ report: ScanReport) {
+        scanReport = report
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]; encoder.dateEncodingStrategy = .secondsSince1970
+        if let data = try? encoder.encode(report) { try? data.write(to: reportURL, options: .atomic) }
+    }
+    func copyScanReport() {
+        guard let report = scanReport else { return }
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]; encoder.dateEncodingStrategy = .secondsSince1970
+        guard let data = try? encoder.encode(report), let text = String(data: data, encoding: .utf8) else { return }
+        NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
+    }
     func cleanSelected() {
-        guard !busy, !chosen.isEmpty else { return }
+        guard !busy, !cleanupScanInFlight, !reviewScanInFlight, !chosen.isEmpty else { return }
         let selectedItems = chosen, policy = self.policy, allowAdmin = administrator, token = Cancellation()
         cancellation = token; cleaning = true; progress = L("Seçilen öğeler yeniden doğrulanıyor…")
         Task.detached(priority: .utility) { [self] in

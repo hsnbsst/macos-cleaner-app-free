@@ -14,6 +14,16 @@ Ayarlar bölümünden **Sistem / Türkçe / English** dili seçilebilir. İsteğ
 
 Disk alanı 3 saniyede bir okunur. Varsayılan uyarı eşiği %15 veya 20 GB boş alandır; eşik aşılınca menü çubuğu ve panel kırmızı uyarı verir. Ayarlardan değiştirilebilir. Bu gösterge disk depolamasıdır; RAM değildir.
 
+## Tarama korumaları (1.3.1)
+
+Temizlik taraması önce metadata okur. Dosya sistemi çağrıları arasında toplam 45 saniye / 100.000 öğe; her temizlenecek ağaç için 20 saniye / 50.000 öğe sınırı vardır. Doğrudan klasör çocukları ve korunan yollar 4.096 ile sınırlıdır. Tam doğrulanamayan klasör temizliğe sunulmaz. Tekil macOS dosya/izin istekleri daha uzun sürebilir. Durdur arayüzü serbest bırakır ve sonradan gelen sonucu kullanmaz; bekleyen iş varken ikinci tarama başlatılmaz.
+
+Boş alan 5 GB’ın altına iner, başlangıca göre 256 MB’tan fazla azalır veya uygulamanın yerleşik belleği (RSS) 512 MiB’ı / başlangıca göre 256 MiB artışı aşarsa tarama durur. Kontroller dolaşım sırasında ve 0,5 saniyelik arayüz gözcüsüyle yapılır. Bunlar koruma eşikleridir; diskte alan ayırmaz veya azalmanın uygulamadan kaynaklandığını kanıtlamaz. Başka uygulamalar da alan kullanabilir; macOS düzeyinde kesin disk/bellek kotası değildir.
+
+Geçici Cocoa nesneleri her döngüde bırakılır. Proje tanım dosyaları okunmadan önce boyut kontrolünden geçer; komut çıktıları sınırlanır. Bilinen bulut yolları ve içeriği yerelde olmayan placeholder öğeler atlanır. Tarama `xcrun` veya CoreSimulator başlatmaz, mevcut yerel simülatör kayıtlarını okur. Yalnız kapalı olarak kaydedilen cihazlar listelenebilir; kullanılamayan simülatör keşfi taramada yapılmaz. Canlı durum kontrolü yalnız açık temizleme onayından sonra yapılır.
+
+**Ayarlar → Son tarama raporunu kopyala** ile başlangıç/son boş alan, uygulama RSS belleği, genel takas kullanımı, tepe RSS, öğe sayısı, süre ve durma nedeni kopyalanabilir. `~/Library/Application Support/YerAc/scan-diagnostics.json` küçük ve tek bir yerel kayıttır; her taramada üzerine yazılır. Dosya adı/içeriği saklanmaz, internete gönderilmez. Genel takas veya boş alan farkı tek başına nedeni kanıtlamaz. Disk büyümesi yaşandıysa yeniden taramadan önce 1.3.0’ı kapatıp güncelle; yeni sürüm mevcut takas dosyalarını otomatik silmez veya önceden tüketilen alanı geri kazanmaz.
+
 ## İzle ve Çöp Kutusu
 
 **İzle** sekmesi; CPU kullanımı, RAM, kullanılabilir/kablolu/sıkıştırılmış bellek, takas alanı, macOS bellek baskısı, pil ve güç durumu, ağ trafiği, çalışma süresi, ısı durumu ve en çok yerleşik bellek kullanan süreçleri gösterir. Yalnız İzle paneli açıkken 3 saniyede bir örneklenir; grafikler en fazla 40 örneği bellekte tutar. Etkinlik Monitörü’ne geçiş düğmesi vardır; uygulamalar zorla kapatılmaz ve RAM zorla boşaltılmaz.

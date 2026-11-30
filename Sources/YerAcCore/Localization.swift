@@ -15,6 +15,18 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 
 public enum L10n {
     public static let english: [String: String] = [
+        "Koruma: boş disk alanı 5 GB’ın altında. Tarama durduruldu.": "Protection: less than 5 GB of disk space remains. Scan stopped.",
+        "Koruma: tarama sırasında boş disk alanı 256 MB’tan fazla azaldı. Tarama durduruldu; başka işlemler de alan kullanıyor olabilir.": "Protection: available disk space decreased by more than 256 MB during the scan. Scan stopped; other processes may also be using space.",
+        "Koruma: uygulamanın bellek kullanımı sınırı aştı. Tarama durduruldu.": "Protection: the app exceeded its memory limit. Scan stopped.",
+        "Koruma: tarama süresi sınırına ulaşıldı. Daha dar bir klasör seç.": "Protection: the scan time limit was reached. Choose a smaller folder.",
+        "Koruma: tarama öğe sınırına ulaşıldı. Daha dar bir klasör seç.": "Protection: the scan entry limit was reached. Choose a smaller folder.",
+        "Koruma: çok fazla korunan dosya var; bu klasör atlandı.": "Protection: too many protected files; this folder was skipped.",
+        "Koruma: bu klasörün tarama sınırı aşıldı; klasör atlandı.": "Protection: the scan limit for this folder was exceeded; the folder was skipped.",
+        "%@ okunamadı veya klasör sınırını aştı; daha dar bir klasör seç.": "%@ could not be read or exceeded the directory limit; choose a smaller folder.",
+        "Yerel simülatör kaydı. Durumu temizleme öncesinde doğrulanır; test verileri sıfırlanır.": "Local simulator record. Its state is verified before cleanup; test data will be reset.",
+        "Tarama raporu": "Scan report",
+        "Son Temizlik taramasının disk, RAM ve takas sayaçları yalnız bu Mac’te saklanır. Dosya adları veya içerikleri kaydedilmez.": "Disk, RAM, and swap counters from the last Clean scan stay on this Mac. No filenames or contents are recorded.",
+        "Son tarama raporunu kopyala": "Copy last scan report",
         "Alt klasörleri dahil et": "Include subfolders",
         "İnceleme için klasörü macOS penceresinden seç. Hiçbir dosya otomatik taşınmaz.": "Choose a folder in the macOS dialog to review. No files are moved automatically.",
         "Önceki macOS erişim isteği hâlâ bekliyor. İzin penceresini yanıtla veya uygulamayı yeniden aç.": "A previous macOS access request is still pending. Respond to the permission dialog or reopen the app.",

@@ -161,7 +161,7 @@ public final class ReviewManager {
     private func appInfo(_ app: URL) -> (String, String)? {
         let info = app.appendingPathComponent("Contents/Info.plist")
         guard app.pathExtension.lowercased() == "app", plain(app), plain(info),
-              let data = try? Data(contentsOf: info), data.count <= 1_000_000,
+              let data = LocalFiles.read(info, limit: 1_000_000),
               let p = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
               p["CFBundlePackageType"] as? String == "APPL", let id = p["CFBundleIdentifier"] as? String,
               !id.hasPrefix("com.apple."), !id.hasPrefix("com.kustasoft.yerac"),

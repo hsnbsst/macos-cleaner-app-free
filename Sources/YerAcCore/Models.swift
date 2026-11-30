@@ -88,6 +88,7 @@ public struct ScanOutput {
     public var nextProjects = 0
     public var directoriesVisited = 0
     public var cancelled = false
+    public var report: ScanReport?
     public init() {}
 }
 
@@ -138,7 +139,7 @@ public struct CommandResult {
 }
 
 public enum Command {
-    public static func run(_ executable: String, _ arguments: [String], cwd: URL? = nil, timeout: Double = 15) -> CommandResult {
+    public static func run(_ executable: String, _ arguments: [String], cwd: URL? = nil, timeout: Double = 15, maxOutputBytes: Int = 4_000_000) -> CommandResult {
         let p = Process(), pipe = Pipe()
         p.executableURL = URL(fileURLWithPath: executable); p.arguments = arguments
         p.currentDirectoryURL = cwd; p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
@@ -147,8 +148,16 @@ public enum Command {
         do { try p.run() } catch { return CommandResult(status: -1, data: Data()) }
         let watchdog = DispatchWorkItem { if p.isRunning { p.terminate() } }
         DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: watchdog)
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        var data = Data(), readStatus: Int32?
+        do {
+            while let chunk = try pipe.fileHandleForReading.read(upToCount: 65_536), !chunk.isEmpty {
+                if data.count + chunk.count > maxOutputBytes { readStatus = -2; break }
+                data.append(chunk)
+            }
+        } catch { readStatus = -3 }
+        if readStatus != nil, p.isRunning { p.terminate() }
+        try? pipe.fileHandleForReading.close()
         p.waitUntilExit(); watchdog.cancel()
-        return CommandResult(status: p.terminationStatus, data: data)
+        return CommandResult(status: readStatus ?? p.terminationStatus, data: data)
     }
 }

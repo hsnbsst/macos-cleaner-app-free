@@ -54,11 +54,11 @@ public struct SafetyPolicy {
     }
     public func isFlutterProject(_ url: URL) -> Bool {
         let file = url.appendingPathComponent("pubspec.yaml")
-        guard let data = try? Data(contentsOf: file), data.count < 1_000_000, let text = String(data: data, encoding: .utf8) else { return false }
+        guard let data = LocalFiles.read(file, limit: 256_000), let text = String(data: data, encoding: .utf8) else { return false }
         return text.range(of: #"(?m)^\s*sdk:\s*flutter\s*$"#, options: .regularExpression) != nil
     }
     public func isNextProject(_ url: URL) -> Bool {
-        guard let d = try? Data(contentsOf: url.appendingPathComponent("package.json")),
+        guard let d = LocalFiles.read(url.appendingPathComponent("package.json"), limit: 512_000),
               let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return false }
         return (obj["dependencies"] as? [String: Any])?["next"] != nil || (obj["devDependencies"] as? [String: Any])?["next"] != nil
     }
@@ -69,8 +69,8 @@ public struct SafetyPolicy {
             ? ["BUILD_ID", "build-manifest.json", "cache", "server", "dev", "trace"]
             : ["app/intermediates", "app/outputs", "app/generated", "intermediates", "generated", "outputs", "reports", "XCBuildData", "Pods.build", ".cxx", "test_cache", "native_assets", "unit_test_assets", "ios/XCBuildData", "macos/Build"]
         if markers.contains(where: { fm.fileExists(atPath: path.appendingPathComponent($0).path) }) { return true }
-        return ((try? fm.contentsOfDirectory(atPath: path.path)) ?? []).contains {
-            $0.hasSuffix(".dill") || $0.range(of: #"^[0-9a-f]{32}$"#, options: .regularExpression) != nil
+        return (LocalFiles.children(path) ?? []).contains {
+            $0.lastPathComponent.hasSuffix(".dill") || $0.lastPathComponent.range(of: #"^[0-9a-f]{32}$"#, options: .regularExpression) != nil
         }
     }
     public func permits(_ item: Candidate) -> Bool {
@@ -144,21 +144,24 @@ public struct Inspection {
 }
 
 public enum FileSafety {
-    public static func inspect(_ root: URL, project: URL? = nil, cancellation: Cancellation = Cancellation()) -> Inspection {
+    public static func inspect(_ root: URL, project: URL? = nil, cancellation: Cancellation = Cancellation(), resourceGuard budget: ScanGuard? = nil, maxEntries: Int = 50_000) -> Inspection {
         var result = Inspection()
         let fm = FileManager.default
+        guard LocalFiles.local(root) else { result.protected = [root]; return result }
         if let project {
-            let repo = Command.run("/usr/bin/git", ["rev-parse", "--is-inside-work-tree"], cwd: project)
+            let gitOptions = ["-c", "core.fsmonitor=false", "-c", "gc.auto=0", "-c", "maintenance.auto=false"]
+            let repo = Command.run("/usr/bin/git", gitOptions + ["rev-parse", "--is-inside-work-tree"], cwd: project)
             if repo.status == 0 {
                 guard root.isWithin(project) else { result.errors.append(L("Git yolu doğrulanamadı.")); return result }
                 let relative = String(root.path.dropFirst(project.path.count + 1))
-                let tracked = Command.run("/usr/bin/git", ["ls-files", "-z", "--", relative], cwd: project)
+                let tracked = Command.run("/usr/bin/git", gitOptions + ["ls-files", "-z", "--", relative], cwd: project)
                 guard tracked.status == 0 else { result.errors.append(L("Git dosyaları kontrol edilemedi.")); return result }
                 for bytes in tracked.data.split(separator: 0) {
                     guard let name = String(data: Data(bytes), encoding: .utf8) else { result.errors.append(L("Git dosya adı doğrulanamadı.")); return result }
                     let file = project.appendingPathComponent(name)
                     guard file.isWithin(root) else { result.errors.append(L("Git kapsamı doğrulanamadı.")); return result }
                     result.protected.append(file)
+                    if result.protected.count > 4096 { result.errors.append(L("Koruma: çok fazla korunan dosya var; bu klasör atlandı.")); return result }
                 }
             } else {
                 var parent = project, hasGit = false
@@ -169,22 +172,34 @@ public enum FileSafety {
                 if repo.status != 128 || hasGit { result.errors.append(L("Git doğrulaması çalışmadı; proje korundu.")); return result }
             }
         }
-        let regular = (try? root.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        let regular = LocalFiles.metadata(root).map { $0.st_mode & UInt16(S_IFMT) == S_IFREG } == true
         if regular {
             var s = stat(); if root.path.withCString({ lstat($0, &s) }) == 0 { result.bytes = Int64(s.st_blocks) * 512; result.fileCount = 1 }
             return result
         }
         let secretExtensions: Set<String> = ["jks", "keystore", "p12", "pfx", "pem", "key", "mobileprovision", "sqlite", "sqlite3", "db", "sql"]
         let sourceExtensions: Set<String> = ["dart", "swift", "c", "cc", "cpp", "h", "m", "mm", "py", "rb", "go", "rs", "java", "kt", "kts"]
-        guard let iterator = fm.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: [], errorHandler: { url, _ in result.errors.append(L("Okunamadı: %@", url.lastPathComponent)); return true }) else { result.errors.append(L("Klasör okunamadı.")); return result }
-        for case let url as URL in iterator {
-            if cancellation.isCancelled { break }
-            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-            let isDirectory = values?.isDirectory == true && values?.isSymbolicLink != true
-            if result.protected.contains(where: { url.isWithin($0) }) { if isDirectory { iterator.skipDescendants() }; continue }
+        guard let iterator = fm.enumerator(at: root, includingPropertiesForKeys: nil, options: [], errorHandler: { url, _ in if result.errors.count < 20 { result.errors.append(L("Okunamadı: %@", url.lastPathComponent)) }; return false }) else { result.errors.append(L("Klasör okunamadı.")); return result }
+        let started = ProcessInfo.processInfo.systemUptime
+        var visited = 0, ended = false
+        while !ended {
+          autoreleasepool {
+            guard !cancellation.isCancelled else { ended = true; return }
+            guard visited < maxEntries, ProcessInfo.processInfo.systemUptime - started < 20,
+                  budget?.check(entry: true) != false else { result.errors.append(L("Koruma: bu klasörün tarama sınırı aşıldı; klasör atlandı.")); ended = true; return }
+            guard let url = iterator.nextObject() as? URL else { ended = true; return }
+            visited += 1
+            guard let metadata = LocalFiles.metadata(url) else { result.errors.append(L("Ölçülemedi: %@", url.lastPathComponent)); ended = true; return }
+            let isDirectory = metadata.st_mode & UInt16(S_IFMT) == S_IFDIR
+            if result.protected.contains(where: { url.isWithin($0) }) { if isDirectory { iterator.skipDescendants() }; return }
+            if !LocalFiles.local(url) {
+                result.protected.append(url); if isDirectory { iterator.skipDescendants() }
+                if result.protected.count > 4096 { result.errors.append(L("Koruma: çok fazla korunan dosya var; bu klasör atlandı.")); ended = true }; return
+            }
             let name = url.lastPathComponent, lowerName = url.lastPathComponent.lowercased(), ext = url.pathExtension.lowercased()
             if lowerName == ".git" {
-                result.protected.append(url.deletingLastPathComponent()); if isDirectory { iterator.skipDescendants() }; continue
+                result.protected.append(url.deletingLastPathComponent()); if isDirectory { iterator.skipDescendants() }
+                if result.protected.count > 4096 { result.errors.append(L("Koruma: çok fazla korunan dosya var; bu klasör atlandı.")); ended = true }; return
             }
             let relative = String(url.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count + 1)).lowercased()
             let releaseFolder = project != nil && ["app/outputs", "ios/ipa", "ios/archive"].contains(relative)
@@ -196,12 +211,13 @@ public enum FileSafety {
             let isSecret = lowerName.hasPrefix(".env") || ["id_rsa", "id_ed25519", "agents.md"].contains(lowerName) || lowerName.contains("adminsdk") || lowerName.contains("service-account") || (secretExtensions.contains(ext) && !buildDatabase) || sourceFile || databaseSidecar || privateFolder || databaseFile
             let release = ["xcarchive", "dsym", "ipa"].contains(ext) || (ext == "aab" && !url.path.contains("/intermediates/")) || (ext == "apk" && name.contains("release"))
             if isSecret || releaseFolder || release {
-                result.protected.append(url); if isDirectory { iterator.skipDescendants() }; continue
+                result.protected.append(url); if isDirectory { iterator.skipDescendants() }
+                if result.protected.count > 4096 { result.errors.append(L("Koruma: çok fazla korunan dosya var; bu klasör atlandı.")); ended = true }
+                return
             }
-            if isDirectory { continue }
-            var s = stat()
-            if url.path.withCString({ lstat($0, &s) }) == 0 { result.bytes += Int64(s.st_blocks) * 512; result.fileCount += 1 }
-            else { result.errors.append(L("Ölçülemedi: %@", name)) }
+            if isDirectory { return }
+            result.bytes += Int64(metadata.st_blocks) * 512; result.fileCount += 1
+          }
         }
         return result
     }
