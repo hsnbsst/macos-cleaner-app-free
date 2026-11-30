@@ -30,6 +30,8 @@ public struct SafetyPolicy {
         .init("CocoaPods önbelleği", "Library/Caches/CocoaPods", busy: ["pod", "xcodebuild", "flutter"]),
         .init("TypeScript önbelleği", "Library/Caches/typescript", busy: ["tsserver"]),
         .init("Swift paket önbelleği", "Library/Caches/org.swift.swiftpm", busy: ["swift", "xcodebuild"]),
+        .init("Clang modül önbelleği", "Library/Caches/clang", busy: ["clang", "clang++", "swift", "swiftc", "swift-frontend", "Xcode", "xcodebuild"]),
+        .init("Ek Clang modül önbelleği", ".cache/clang", busy: ["clang", "clang++", "swift", "swiftc", "swift-frontend", "Xcode", "xcodebuild"]),
         .init("Blender önbelleği", "Library/Caches/Blender", busy: ["Blender"]),
         .init("Godot önbelleği", "Library/Caches/Godot", busy: ["Godot"])
     ]

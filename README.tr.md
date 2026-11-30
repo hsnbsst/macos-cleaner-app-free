@@ -24,6 +24,18 @@ Pil sağlık durumu ve pil sıcaklığı yalnız macOS güç kaynağı API’si 
 
 Yeni manifest ve dosya kimlikleri doğrulanır. Değişmiş öğeler, bağlantı kökleri, başka dosya sistemleri ve okunamayan içerik reddedilir. Sembolik bağlantıların hedefleri takip edilmez. Sonradan gelen ve seçilmemiş öğeler korunur. Çöp için yönetici yardımcısı kullanılmaz. macOS izin vermiyorsa uygulama durumu bildirir; gerekirse Tam Disk Erişimi’ni kendin etkinleştirip uygulamayı yeniden açabilirsin. Silme kalıcıdır; gerçek çöp üzerinde otomatik silme testi yapılmaz.
 
+## İncele: dosyalar, günlükler ve uygulamalar
+
+Yeni **İncele** sekmesinde hiçbir öğe otomatik seçilmez. Seçilen öğeler son onaydan sonra macOS Çöp Kutusu’na taşınır. **Taşımak tek başına disk alanı açmaz; Çöp Kutusu ayrıca boşaltılmalıdır.** Geçmişte bu işlem “Çöpte” olarak gösterilir; açılmış alan gibi sayılmaz.
+
+- **Dosyalar:** İlk taramada macOS klasör seçimi gerekir; İndirilenler önerilir. Alt klasörler isteğe bağlıdır. Kullanıcı klasöründe başka bir yerel klasör seçilebilir. 14+ gündür değişmemiş DMG/PKG kurulumları, 100+ MB dosyalar ve 180+ gündür değişmemiş dosyalar listelenir. Yaş ve boyut gereksizlik kanıtı değildir; ad, yol araması ve Finder’da göster ile inceleyebilirsin.
+- **Günlükler:** Yalnız kullanıcı `Library/Logs` içindeki 30+ gündür değişmemiş `.log`, `.crash`, `.ips` dosyaları. Kullanımdaki veya doğrulanamayan dosyalar taşınmaz.
+- **Uygulamalar:** `/Applications` ve `~/Applications` içindeki doğrulanan yerel üçüncü taraf uygulama paketleri. Apple uygulamaları, Yer Aç, bağlantı/betik başlatıcıları ve çalışan uygulamalar/yardımcıları korunur. Paket dışındaki ayarlar, lisanslar, konteynerler ve uygulama verileri kalır; otomatik kalıntı temizliği yapılmaz.
+
+Projeler/Git depoları, SDK işaretçileri, bilinen anahtar/veritabanı/yapılandırma biçimleri, gizli öğeler, dosya taramasındaki paketler, saptanan iCloud öğeleri ve yaygın Dropbox/OneDrive/Google Drive yolları kapsam dışıdır. Dosya kimliği/değişiklik kontrolleri ve uygulama ağacının metadata özeti taşıma öncesinde tekrarlanır. Sembolik bağlantılar izlenmez; dosya/günlük taramasında 20 saniyelik dolaşım bütçesi ve öğe/derinlik sınırları vardır. Tekil macOS erişim istekleri daha uzun sürebilir. Durdur, salt okunur İncele arayüzünü hemen serbest bırakır; bekleyen işin sonradan gelen sonucu kullanılmaz ve ikinci bekleyen iş başlatılmaz. Gerekirse macOS izin isteğini yanıtla veya uygulamayı yeniden aç. İncele için yönetici yardımcısı ve kalıcı silmeye geri dönüş yoktur.
+
+Tarayıcı profilleri, e-posta ekleri, telefon yedekleri, belge sürümleri, kullanıcı hesapları, uygulamaların dil kaynakları ve çalıştırılabilir mimarileri otomatik temizliğe eklenmemiştir. İki sabit Clang modül önbelleği konumu ise derleyiciler kapalıyken temizlenebilir.
+
 ## Kapsam
 
 - npm indirme, Gradle derleme, Unity, Arduino staging, Android geçici kurulum ve seçilmiş uygulama önbellekleri.
@@ -32,7 +44,7 @@ Yeni manifest ve dosya kimlikleri doğrulanır. Değişmiş öğeler, bağlantı
 
 ## Koruma
 
-- Kapsam sabit izin listesiyle sınırlıdır; sistem, uygulamalar ve kurulu SDK/araçlar için genel silme özelliği yoktur. Belgeler, fotoğraflar ve veritabanları yalnız açıkça seçilen Çöp Kutusu öğeleri içindeyse kalıcı silinebilir.
+- Kapsam sabit izin listesiyle sınırlıdır; sistem, uygulamalar ve kurulu SDK/araçlar için genel silme özelliği yoktur. Kişisel dosyalar İncele’de açıkça seçilip Çöp Kutusu’na taşınabilir; kalıcı silme ayrı Çöp Kutusu akışında onaylanır. Önbellek temizliği belgeleri, fotoğrafları ve gerçek veritabanlarını hedeflemez.
 - Kaynak projeler, Git'te takip edilen dosyalar, `.env`, anahtarlar, veritabanı dosyaları, yayın IPA/APK/AAB çıktıları, `.xcarchive` ve `.dSYM` arşivleri korunur. Önbelleklerin içine konmuş Git depoları da korunur.
 - Sembolik bağlantı kökleri ve değişmiş dosya kimlikleri reddedilir. İç sembolik bağlantılar izlenmez.
 - Silmeden önce kapsam, dosya kimliği, korunan dosyalar ve çalışan araçlar tekrar kontrol edilir. Kullanımdaki dosyalar atlanır.

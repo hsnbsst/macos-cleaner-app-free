@@ -26,6 +26,18 @@ The engine rechecks a full manifest, file identities, and descriptor-relative pa
 
 Deletion is permanent, without Trash recovery. Keep backups and inspect selected entries before confirming.
 
+## Review files, logs, and applications
+
+The separate **Review** tab offers three manual workflows. Nothing is selected automatically, and selected items move to the macOS Trash after confirmation. **Moving to Trash does not reclaim disk space until the Trash is emptied separately.** History labels these operations as “In Trash”, without reporting reclaimed space.
+
+- **Files:** default scope is Downloads; you can choose a local folder inside your home directory. Lists DMG/PKG installers unchanged for at least 14 days, files of 100 MB or more, and files unchanged for at least 180 days. Size and modification age are review signals, not proof that a file is unused. Reveal in Finder and path search help you inspect each entry.
+- **Logs:** only regular `.log`, `.crash`, and `.ips` files unchanged for at least 30 days under your own `Library/Logs`. Open or unverifiable files are skipped.
+- **Applications:** validated native third-party app bundles directly inside `/Applications` and `~/Applications`. Apple apps, Yer Aç, symlink/script launchers, and running apps/helpers are excluded or blocked. Bundle metadata is checked again before the move. Settings, licenses, containers, and support data outside the bundle stay in place; this is not an automatic app-leftover purge.
+
+Review excludes system/Library/tool roots, detected Git/source projects and SDKs, known secret/database/configuration formats, hidden content, packages in file scans, detected iCloud items, and common Dropbox/OneDrive/Google Drive paths. Symlink roots and changed items are rejected. File/log scans have a 20-second traversal budget plus item/depth limits. Individual macOS filesystem or permission requests can still take longer. Cancel immediately releases the read-only Review UI, discards the eventual result, and prevents duplicate workers while a request is pending. Restart the app if a macOS access request remains unanswered. App scans inspect metadata and a four-byte native executable header without executing the target. The app tree metadata digest is rechecked before a move. No administrator helper or permanent-delete fallback is used by Review.
+
+Browser profiles, mail attachments, phone backups, document versions, user accounts, app language resources, and universal executable slices are not added to automatic cleanup. Compiler caches now include two fixed Clang module-cache locations, skipped while compiler tools are running.
+
 ## Cleanup scope and safeguards
 
 - Defined caches for npm downloads, Gradle builds, Unity, Arduino staging, Android temporary installs, and selected applications.
@@ -36,7 +48,7 @@ Deletion is permanent, without Trash recovery. Keep backups and inspect selected
 - Optional administrator authorization applies only to validated, fixed cache locations or eligible old `.err` logs. Passwords are handled by macOS, not stored or read by this app. MySQL is never stopped automatically.
 - Browser history, cookies, sessions, installed SDKs/runtimes, Playwright/Rust tool installations, and downloaded Gradle modules are outside the cleanup scope. Empty files are removed only inside allowed temporary locations.
 
-**Deletion is permanent and does not use the Trash.** Review selected paths before confirming. Outside the explicitly selected Trash workflow, the app does not provide a general document, photo, or system-file deletion feature. Reclaimed space is measured from the change in available disk space; APFS sharing and other apps can make it differ from the scan estimate.
+**Deletion is permanent and does not use the Trash.** Review selected paths before confirming. Personal files can be explicitly moved to Trash in Review, then permanently deleted only through the separate Trash workflow. The cache cleaner does not provide a general document, photo, or system-file deletion feature. Reclaimed space is measured from the change in available disk space; APFS sharing and other apps can make it differ from the scan estimate.
 
 Cleaning runs locally. History is stored in `~/Library/Application Support/YerAc/history.json`. There is no account, analytics, cloud upload, or background automatic deletion.
 

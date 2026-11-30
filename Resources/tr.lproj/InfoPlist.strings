@@ -1,3 +1,3 @@
-"NSDesktopFolderUsageDescription" = "Seçtiğin projelerdeki yeniden oluşturulabilir derleme çıktılarını bulmak için.";
-"NSDocumentsFolderUsageDescription" = "Eklediğin proje klasörlerindeki geçici derleme dosyalarını bulmak için.";
-"NSDownloadsFolderUsageDescription" = "Eklediğin proje klasörlerindeki geçici derleme dosyalarını bulmak için.";
+"NSDesktopFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
+"NSDocumentsFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
+"NSDownloadsFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";

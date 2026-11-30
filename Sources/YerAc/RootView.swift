@@ -15,6 +15,7 @@ struct RootView: View {
             HStack(spacing: 4) {
                 tab(L("İzle"), symbol: "chart.xyaxis.line", page: 4)
                 tab(L("Temizlik"), symbol: "sparkles", page: 0)
+                tab(L("İncele"), symbol: "folder.badge.questionmark", page: 6)
                 tab(L("Çöp"), symbol: "trash", page: 5)
                 tab(L("Geçmiş"), symbol: "clock.arrow.circlepath", page: 1)
                 tab(L("Ayarlar"), symbol: "slider.horizontal.3", page: 2)
@@ -26,6 +27,7 @@ struct RootView: View {
                 case 3: about
                 case 4: MonitorView(model: model)
                 case 5: TrashView(model: model)
+                case 6: ReviewView(model: model)
                 default: cleaning
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -221,8 +223,8 @@ struct RootView: View {
                 }
                 ForEach(model.history) { record in
                     VStack(alignment: .leading, spacing: 7) {
-                        HStack { Text(record.date, format: .dateTime.day().month().hour().minute()).font(.caption).foregroundStyle(.secondary); Spacer(); Text("+\(byteText(record.freedBytes))").font(.headline).foregroundStyle(mint) }
-                        Text(L("%ld öğe temizlendi", record.removed.count)).font(.callout.weight(.medium))
+                        HStack { Text(record.date, format: .dateTime.day().month().hour().minute()).font(.caption).foregroundStyle(.secondary); Spacer(); Text(record.movedToTrash == true ? L("Çöpte") : "+\(byteText(record.freedBytes))").font(.headline).foregroundStyle(mint) }
+                        Text(record.movedToTrash == true ? L("%ld öğe Çöp Kutusu’na taşındı", record.removed.count) : L("%ld öğe temizlendi", record.removed.count)).font(.callout.weight(.medium))
                         ForEach(Array((record.errors + record.skipped).prefix(6).enumerated()), id: \.offset) { _, text in Text(text).font(.caption).foregroundStyle(.secondary) }
                     }.padding(14).background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 12))
                 }
@@ -238,7 +240,7 @@ struct RootView: View {
                     Text("Yer Aç").font(.system(size: 24, weight: .bold, design: .rounded))
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "3"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "4"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

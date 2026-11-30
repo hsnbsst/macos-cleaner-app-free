@@ -23,6 +23,16 @@ import YerAcCore
     @Published var trashSelected = Set<String>()
     @Published var trashError: String?
     @Published var trashResult: CleanupRecord?
+    @Published var reviewScope = ReviewScope.files { didSet { clearReview() } }
+    @Published var reviewRoot = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads")
+    @Published var reviewRecursive = false { didSet { clearReview() } }
+    private var reviewFolderChosen = false
+    private var reviewScanInFlight = false
+    private var reviewScanning = false
+    private var reviewGeneration: UUID?
+    @Published var reviewScan: ReviewScan?
+    @Published var reviewSelected = Set<String>()
+    @Published var reviewResult: ReviewResult?
     private let monitor = SystemMonitor()
     private let monitorQueue = DispatchQueue(label: "com.kustasoft.yerac.monitor", qos: .utility)
     private var samplingSystem = false
@@ -31,6 +41,7 @@ import YerAcCore
             UserDefaults.standard.set(language.rawValue, forKey: "appLanguage")
             items.removeAll(); selected.removeAll(); notices.removeAll(); hasScanned = false
             trashError = nil; trashResult = nil
+            clearReview()
             statusChanged?()
         }
     }
@@ -127,6 +138,52 @@ import YerAcCore
         }
     }
     var trashChosen: [TrashItem] { trashSnapshot?.items.filter { trashSelected.contains($0.id) } ?? [] }
+    var reviewChosen: [ReviewItem] { reviewScan?.items.filter { reviewSelected.contains($0.id) && $0.blockedReason == nil } ?? [] }
+    func clearReview() { reviewScan = nil; reviewSelected.removeAll(); reviewResult = nil }
+    func chooseReviewRoot() {
+        guard !busy else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
+        panel.prompt = L("İncelenecek klasörü seç")
+        panel.directoryURL = reviewRoot
+        panel.message = L("İnceleme için klasörü macOS penceresinden seç. Hiçbir dosya otomatik taşınmaz.")
+        if panel.runModal() == .OK, let root = panel.url {
+            clearReview()
+            if ReviewManager().acceptsFileRoot(root) { reviewRoot = root; reviewFolderChosen = true }
+            else { var output = ReviewScan(); output.notices = [L("Kendi kullanıcı klasöründe bir belge veya indirme klasörü seç. Sistem, Library ve araç kurulumları incelenmez.")]; reviewScan = output }
+        }
+    }
+    func scanReview() {
+        guard !busy else { return }
+        guard !reviewScanInFlight else {
+            var output = ReviewScan(); output.notices = [L("Önceki macOS erişim isteği hâlâ bekliyor. İzin penceresini yanıtla veya uygulamayı yeniden aç.")]; reviewScan = output; return
+        }
+        if reviewScope == .files && !reviewFolderChosen { chooseReviewRoot(); guard reviewFolderChosen else { return } }
+        clearReview(); scanning = true; reviewScanning = true; reviewScanInFlight = true
+        let token = Cancellation(), scope = reviewScope, root = reviewRoot, recursive = reviewRecursive, generation = UUID(); cancellation = token; reviewGeneration = generation
+        Task.detached(priority: .utility) { [self] in
+            let scoped = root.startAccessingSecurityScopedResource()
+            defer { if scoped { root.stopAccessingSecurityScopedResource() } }
+            let output = ReviewManager().scan(scope: scope, fileRoot: root, recursiveFiles: recursive, cancellation: token)
+            await MainActor.run {
+                self.reviewScanInFlight = false
+                guard self.reviewGeneration == generation else { return }
+                self.reviewScan = output; self.scanning = false; self.reviewScanning = false; self.reviewGeneration = nil
+            }
+        }
+    }
+    func moveReviewedToTrash() {
+        guard !busy, !reviewChosen.isEmpty else { return }
+        let items = reviewChosen, token = Cancellation(); cancellation = token; cleaning = true
+        Task.detached(priority: .utility) { [self] in
+            let result = ReviewManager().moveToTrash(items, cancellation: token)
+            await MainActor.run {
+                self.cleaning = false; self.reviewResult = result; self.reviewSelected.removeAll(); self.reviewScan = nil
+                var record = CleanupRecord(); record.movedToTrash = true; record.removed = result.moved; record.errors = result.errors
+                self.saveHistory(record); self.updateDisk()
+            }
+        }
+    }
     var trashBytes: Int64 { trashChosen.reduce(0) { $0 + $1.bytes } }
     func scanTrash() {
         guard !busy else { return }
@@ -156,7 +213,16 @@ import YerAcCore
     }
     func toggle(_ item: Candidate) { if selected.contains(item.id) { selected.remove(item.id) } else { selected.insert(item.id) } }
     func selectRecommended() { selected = Set(visible.filter { !$0.review }.map(\.id)) }
-    func cancel() { cancellation?.cancel() }
+    func cancel() {
+        cancellation?.cancel()
+        if reviewScanning {
+            // A synchronous macOS permission/directory request cannot be aborted
+            // by a cancellation token. Release the read-only UI immediately and
+            // discard the worker's eventual result; never start duplicate workers.
+            reviewScanning = false; scanning = false; reviewGeneration = nil
+            var output = ReviewScan(); output.notices = [L("Tarama durduruldu. Bekleyen macOS erişim isteği varsa yanıtla veya uygulamayı yeniden aç.")]; reviewScan = output
+        }
+    }
 
     func scan() {
         guard !busy else { return }

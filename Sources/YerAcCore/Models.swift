@@ -99,6 +99,7 @@ public struct CleanupRecord: Codable, Identifiable {
     public var removed: [String] = []
     public var skipped: [String] = []
     public var errors: [String] = []
+    public var movedToTrash: Bool? = nil
     public init() {}
 }
 

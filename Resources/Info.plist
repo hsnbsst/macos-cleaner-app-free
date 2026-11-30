@@ -11,9 +11,9 @@
 	<key>CFBundleDisplayName</key>
 	<string>Yer Aç</string>
 	<key>CFBundleVersion</key>
-	<string>3</string>
+	<string>4</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2.0</string>
+	<string>1.3.0</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleIconFile</key>
@@ -29,11 +29,11 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Seçtiğin projelerdeki yeniden oluşturulabilir derleme çıktılarını bulmak için.</string>
+	<string>Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>Eklediğin proje klasörlerindeki geçici derleme dosyalarını bulmak için.</string>
+	<string>Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>Eklediğin proje klasörlerindeki geçici derleme dosyalarını bulmak için.</string>
+	<string>Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleLocalizations</key>
