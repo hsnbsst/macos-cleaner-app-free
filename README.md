@@ -2,7 +2,7 @@
 
 A small native macOS menu bar app to monitor disk space and system activity, clean selected caches and recognized project builds, and review the user Trash. Free to download. English and Turkish. macOS 14 or later, Intel and Apple Silicon.
 
-[Türkçe](README.tr.md) · [Download DMG](https://github.com/kustasoft/macos-cleaner-app-free/releases/latest/download/YerAc-macOS-universal.dmg) · [KustaSoft](https://kustasoft.com) · [Support](mailto:info@kustasoft.com)
+[Türkçe](README.tr.md) · [Download DMG](https://github.com/hsnbsst/macos-cleaner-app-free/releases/latest/download/YerAc-macOS-universal.dmg) · [KustaSoft](https://kustasoft.com) · [Support](mailto:info@kustasoft.com)
 
 ## Install and use
 

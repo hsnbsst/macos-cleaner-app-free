@@ -2,7 +2,7 @@
 
 Yer Aç 1.4 uses Sparkle 2.10.1. Older installations need one manual DMG upgrade. Defaults for both scheduled checking and automatic downloading/installation are off. Users can change them in Settings. Manual checking is in Settings and About. The daily schedule follows Sparkle's scheduler; it is not immediate GitHub push delivery.
 
-Feed: `https://github.com/kustasoft/macos-cleaner-app-free/releases/latest/download/appcast.xml`
+Feed: `https://github.com/hsnbsst/macos-cleaner-app-free/releases/latest/download/appcast.xml`
 
 The feed and archive are Ed25519 signed. Only the public key belongs in `Resources/Info.plist`. The private seed is **not included in source, app, DMG, landing ZIP or release assets**. The local default path is `.update-signing/ed25519.key` (ignored by Git, mode 0600). Keep an encrypted backup outside build output. Do not regenerate it for every release. Losing it can require a manual reinstall for existing users, especially while builds have no Developer ID signature. Do not put it in GitHub, issues, logs or release notes.
 

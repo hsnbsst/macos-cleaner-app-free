@@ -44,7 +44,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 KustaSoft</string>
 	<key>SUFeedURL</key>
-	<string>https://github.com/kustasoft/macos-cleaner-app-free/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/hsnbsst/macos-cleaner-app-free/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>0kFDro1pQq5w7cYTbZE/36W3tk6CQkEpmDdYiEsnIQg=</string>
 	<key>SUEnableAutomaticChecks</key>

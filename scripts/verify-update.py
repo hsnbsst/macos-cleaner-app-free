@@ -24,7 +24,7 @@ with zipfile.ZipFile(archive) as z:
 assert item.findtext('s:version', namespaces=ns) == info['CFBundleVersion']
 assert item.findtext('s:shortVersionString', namespaces=ns) == info['CFBundleShortVersionString']
 assert int(entry.attrib['length']) == archive.stat().st_size
-assert entry.attrib['url'] == 'https://github.com/kustasoft/macos-cleaner-app-free/releases/download/v' + info['CFBundleShortVersionString'] + '/YerAc-macOS.zip'
+assert entry.attrib['url'] == 'https://github.com/hsnbsst/macos-cleaner-app-free/releases/download/v' + info['CFBundleShortVersionString'] + '/YerAc-macOS.zip'
 assert len(base64.b64decode(info['SUPublicEDKey'])) == 32
 command = ['swift', '-module-cache-path', str(root / '.build/ModuleCache'), str(root / 'scripts/VerifyUpdateSignature.swift'), info['SUPublicEDKey']]
 subprocess.run(command + [str(archive), signature], check=True)

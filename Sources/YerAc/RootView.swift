@@ -255,7 +255,7 @@ struct RootView: View {
                     Divider().padding(.leading, 42)
                     aboutLink(L("Destek e-postası"), detail: Brand.email, symbol: "envelope", url: Brand.emailURL)
                     Divider().padding(.leading, 42)
-                    aboutLink(L("GitHub’da kaynak kodu"), detail: "kustasoft/macos-cleaner-app-free", symbol: "chevron.left.forwardslash.chevron.right", url: Brand.repository)
+                    aboutLink(L("GitHub’da kaynak kodu"), detail: "hsnbsst/macos-cleaner-app-free", symbol: "chevron.left.forwardslash.chevron.right", url: Brand.repository)
                 }.background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 7) {
                     Label(L("Gizlilik ve kontrol"), systemImage: "lock.shield.fill").font(.caption.weight(.semibold)).foregroundStyle(mint)

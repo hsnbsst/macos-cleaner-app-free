@@ -27,7 +27,7 @@ if [ -n "${YERAC_UPDATE_NOTES:-}" ]; then
     cp "$YERAC_UPDATE_NOTES" "$YERAC_STAGE/YerAc-macOS.md"
 fi
 "$YERAC_TOOLS/generate_appcast" --ed-key-file "$KEY_FILE" --maximum-deltas 0 --maximum-versions 1 \
-    --download-url-prefix "https://github.com/kustasoft/macos-cleaner-app-free/releases/download/v$VERSION/" \
+    --download-url-prefix "https://github.com/hsnbsst/macos-cleaner-app-free/releases/download/v$VERSION/" \
     --embed-release-notes -o "$DIST/appcast.xml" "$YERAC_STAGE"
 "$YERAC_TOOLS/sign_update" --verify --ed-key-file "$KEY_FILE" "$DIST/appcast.xml"
 printf 'Signed update feed ready: %s\n' "$DIST/appcast.xml"
