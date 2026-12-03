@@ -15,6 +15,15 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 
 public enum L10n {
     public static let english: [String: String] = [
+        "Tarama veya temizlik sürerken güncelleme bekletilir.": "Updates wait while scanning or cleaning is in progress.",
+        "Güncellemeleri kontrol et…": "Check for updates…",
+        "Güncellemeleri otomatik kontrol et": "Automatically check for updates",
+        "Güncellemeleri otomatik indir ve kur": "Automatically download and install updates",
+        "Otomatik seçenekler başlangıçta kapalıdır. Kontrol açıksa günde bir GitHub’a bağlanır. Kurulum seçeneği açıksa indirilen güncelleme uygun olduğunda veya uygulamadan çıkarken kurulabilir. Dosyaların gönderilmez.": "Automatic options are off initially. If checks are enabled, the app contacts GitHub daily. If installation is enabled, downloaded updates may install when appropriate or when you quit. Your files are not uploaded.",
+        "Son kontrol:": "Last checked:",
+        "Güncelleme tamamlanamadı: %@": "Update could not be completed: %@",
+        "Güncelleme devam ediyor; temizlik bekletiliyor.": "Update in progress; cleaning is paused.",
+        "Güncellemeler": "Updates",
         "Koruma: boş disk alanı 5 GB’ın altında. Tarama durduruldu.": "Protection: less than 5 GB of disk space remains. Scan stopped.",
         "Koruma: tarama sırasında boş disk alanı 256 MB’tan fazla azaldı. Tarama durduruldu; başka işlemler de alan kullanıyor olabilir.": "Protection: available disk space decreased by more than 256 MB during the scan. Scan stopped; other processes may also be using space.",
         "Koruma: uygulamanın bellek kullanımı sınırı aştı. Tarama durduruldu.": "Protection: the app exceeded its memory limit. Scan stopped.",

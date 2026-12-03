@@ -24,6 +24,14 @@ Geçici Cocoa nesneleri her döngüde bırakılır. Proje tanım dosyaları okun
 
 **Ayarlar → Son tarama raporunu kopyala** ile başlangıç/son boş alan, uygulama RSS belleği, genel takas kullanımı, tepe RSS, öğe sayısı, süre ve durma nedeni kopyalanabilir. `~/Library/Application Support/YerAc/scan-diagnostics.json` küçük ve tek bir yerel kayıttır; her taramada üzerine yazılır. Dosya adı/içeriği saklanmaz, internete gönderilmez. Genel takas veya boş alan farkı tek başına nedeni kanıtlamaz. Disk büyümesi yaşandıysa yeniden taramadan önce 1.3.0’ı kapatıp güncelle; yeni sürüm mevcut takas dosyalarını otomatik silmez veya önceden tüketilen alanı geri kazanmaz.
 
+## Uygulama içinden güncelleme (1.4)
+
+**Ayarlar veya Hakkında → Güncellemeleri kontrol et** Sparkle güncelleme penceresini açar. Günlük otomatik kontrol ve otomatik indirme/kurulum seçenekleri **başlangıçta kapalıdır**. Kurulum seçeneği için otomatik kontrol açık olmalıdır. Açarsan güncelleme uygun olduğunda veya uygulamadan çıkarken kurulabilir; manuel kullanımda Sparkle kurulum/yeniden açma seçimini sunar. Tarama, temizlik ve bekleyen okuma işleri varken kontrol başlatılmaz; yeniden açma bu işlerin bitmesini bekler. Etkin güncelleme oturumu sırasında yeni temizleme işi başlamaz.
+
+GitHub sürüm akışı HTTPS üzerinden okunur. Hem akış hem ZIP Ed25519 imzasıyla doğrulanır; arşiv açılmadan önce imzası kontrol edilir. Doğrulanamayan/indirilemeyen güncelleme mevcut uygulamanın yerine kurulmaz. Sistem profili gönderimi kapalıdır. GitHub, kontrol/indirme sırasında IP ve uygulama/sürüm başlıkları gibi normal bağlantı bilgilerini görebilir; dosyaların ve temizlik raporların gönderilmez.
+
+**1.3.1 ve öncesinde güncelleyiciyi edinmek için bir kez DMG ile manuel kurulum gerekir.** Yeni sürümde imzalı `appcast.xml` ve ona uyan arşiv bulunmalıdır; yalnız GitHub’da sürüm kaydı açmak yeterli değildir. [Yayın talimatları](UPDATES.md). Bu mekanizma site/GitHub dağıtımına aittir. İlerideki Mac App Store sürümünde Sparkle çıkarılıp mağaza güncellemesi kullanılmalıdır.
+
 ## İzle ve Çöp Kutusu
 
 **İzle** sekmesi; CPU kullanımı, RAM, kullanılabilir/kablolu/sıkıştırılmış bellek, takas alanı, macOS bellek baskısı, pil ve güç durumu, ağ trafiği, çalışma süresi, ısı durumu ve en çok yerleşik bellek kullanan süreçleri gösterir. Yalnız İzle paneli açıkken 3 saniyede bir örneklenir; grafikler en fazla 40 örneği bellekte tutar. Etkinlik Monitörü’ne geçiş düğmesi vardır; uygulamalar zorla kapatılmaz ve RAM zorla boşaltılmaz.
@@ -63,7 +71,7 @@ Tarayıcı profilleri, e-posta ekleri, telefon yedekleri, belge sürümleri, kul
 - Yönetici doğrulaması isteğe bağlıdır. Yalnız doğrulanan sabit önbellek kapsamlarına veya eski `.err` dosyalarına uygulanabilir. Parola macOS penceresine girilir; uygulama parolayı almaz/kaydetmez.
 - Tarayıcı geçmişi, çerezler, oturumlar, Playwright/Rust araç kurulumları ve indirilen Gradle modülleri temizlenmez. Boş dosyalar yalnız izin verilen geçici kapsamlar içinde temizlenir.
 
-Silinen dosyalar Çöp Kutusu'na taşınmaz; bu yüzden yalnız yeniden oluşturulabilir dosyalar ve açıkça seçilen test verileri hedeflenir. Yer kazanımı disk boş alanı farkından ölçülür; APFS paylaşılan blokları ve çalışan uygulamalar nedeniyle tarama tahminiyle farklı olabilir. Sonuçlar `~/Library/Application Support/YerAc/history.json` içinde yerel saklanır. Ağ bağlantısı, hesap, analitik veya arka planda otomatik silme yoktur.
+Silinen dosyalar Çöp Kutusu'na taşınmaz; bu yüzden yalnız yeniden oluşturulabilir dosyalar ve açıkça seçilen test verileri hedeflenir. Yer kazanımı disk boş alanı farkından ölçülür; APFS paylaşılan blokları ve çalışan uygulamalar nedeniyle tarama tahminiyle farklı olabilir. Sonuçlar `~/Library/Application Support/YerAc/history.json` içinde yerel saklanır. Hesap, analitik veya arka planda otomatik silme yoktur. İsteğe bağlı güncelleme kontrolü/indirme GitHub’a bağlanır.
 
 ## Derleme ve doğrulama
 

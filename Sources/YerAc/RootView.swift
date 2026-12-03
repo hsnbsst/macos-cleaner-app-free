@@ -11,6 +11,7 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if model.updateBusy { Text(L("Güncelleme devam ediyor; temizlik bekletiliyor.")).font(.caption).padding(.bottom, 8) }
             Divider().opacity(0.5)
             HStack(spacing: 4) {
                 tab(L("İzle"), symbol: "chart.xyaxis.line", page: 4)
@@ -177,6 +178,7 @@ struct RootView: View {
                         ForEach(AppLanguage.allCases) { language in Text(language.title).tag(language) }
                     }.pickerStyle(.menu).id(model.language).disabled(model.busy)
                 }
+                settingSection(L("Güncellemeler")) { UpdateSettingsView(updater: model.updates, blocked: model.busy || !model.canUpdate) }
                 settingSection(L("Başlangıç")) {
                     Toggle(L("Oturum açınca başlat"), isOn: Binding(get: { model.loginEnabled }, set: { model.setLoginEnabled($0) }))
                         .disabled(model.busy || !model.canConfigureLogin)
@@ -244,7 +246,8 @@ struct RootView: View {
                     Text("Yer Aç").font(.system(size: 24, weight: .bold, design: .rounded))
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.1", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "5"))
+                    UpdateCheckButton(updater: model.updates, blocked: model.busy || !model.canUpdate)
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "6"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

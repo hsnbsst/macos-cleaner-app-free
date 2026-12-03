@@ -22,6 +22,14 @@ Each directory iteration releases temporary Cocoa objects. Project manifests and
 
 **Settings → Copy last scan report** copies aggregate before/after free-disk, app RSS, global swap, peak RSS, traversal counts, elapsed time and stop reason. One small JSON report overwrites `~/Library/Application Support/YerAc/scan-diagnostics.json`; no filenames or file contents are stored, and nothing is uploaded. Global swap or free-space changes alone do not establish a cause. For a disk-growth issue, quit 1.3.0 and update before scanning again; this release does not automatically delete swap or recover space already consumed.
 
+## In-app updates (1.4)
+
+**Settings or About → Check for updates** opens Sparkle's update interface. Optional automatic daily checks and automatic download/installation are both **off by default**. The install setting depends on automatic checking. Enabling it permits installation when appropriate or on app quit; manual mode presents Sparkle's install/relaunch choice. Scanning, cleaning and pending read workers block new update checks, and relaunch is deferred until they finish. The app blocks new cleanup work during an active update session.
+
+Updates use the public GitHub release feed over HTTPS. Both the feed and ZIP must have valid Ed25519 signatures; the archive is verified before extraction. Failed verification or a failed download leaves the installed app in place. Sparkle system profiling is disabled. Checking/downloading contacts GitHub (normal network metadata such as IP and app/version headers is visible to the server), but no files or cleaning reports are uploaded.
+
+**1.3.1 and earlier need one manual DMG install to acquire the updater.** New GitHub releases must include the signed `appcast.xml` and its matching archive; creating a release record alone is insufficient. See [release/update instructions](UPDATES.md). This mechanism is for the website/GitHub distribution. A future Mac App Store build must omit Sparkle and use the store's update system.
+
 ## System monitor
 
 The Monitor tab samples CPU usage, physical RAM, available memory, wired/compressed memory, swap, OS-reported memory pressure, battery charge/power status, network traffic, uptime, thermal state, and the largest resident-memory processes. CPU and network charts retain up to 40 samples in memory. Sampling runs while the Monitor panel is visible, every three seconds. Activity Monitor can be opened for further process management; the app does not force-quit processes or purge RAM.
@@ -60,7 +68,7 @@ Browser profiles, mail attachments, phone backups, document versions, user accou
 
 **Deletion is permanent and does not use the Trash.** Review selected paths before confirming. Personal files can be explicitly moved to Trash in Review, then permanently deleted only through the separate Trash workflow. The cache cleaner does not provide a general document, photo, or system-file deletion feature. Reclaimed space is measured from the change in available disk space; APFS sharing and other apps can make it differ from the scan estimate.
 
-Cleaning runs locally. History is stored in `~/Library/Application Support/YerAc/history.json`. There is no account, analytics, cloud upload, or background automatic deletion.
+Cleaning runs locally. History is stored in `~/Library/Application Support/YerAc/history.json`. There is no account, analytics, cloud upload, or background automatic deletion. Optional update checks/downloads contact GitHub as described above.
 
 ## Distribution
 
@@ -68,7 +76,7 @@ Public binaries are **ad-hoc signed and not notarized**. They do not have an App
 
 ## Build and verify
 
-Requires macOS, Xcode command line tools with Swift 5.9 or later, and the macOS SDK. No third-party package dependencies.
+Requires macOS, Xcode command line tools with Swift 5.9 or later, and the macOS SDK. Sparkle 2.10.1 is pinned through Swift Package Manager; its upstream license is bundled.
 
 ```sh
 swift test --disable-sandbox --cache-path .swiftpm/cache

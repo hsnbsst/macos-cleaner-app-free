@@ -15,6 +15,10 @@ import YerAcCore
            let other = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
             other.activate(options: []); NSApp.terminate(nil); return
         }
+        model.updates.canProceed = { [weak model] in model?.canUpdate ?? false }
+        model.updates.beforeManualCheck = { [weak self] in self?.popover.performClose(nil) }
+        model.updates.$sessionActive.assign(to: &model.$updateBusy)
+        model.updates.start()
         NSApp.setActivationPolicy(.accessory)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.target = self; status.button?.action = #selector(toggle)
@@ -31,6 +35,7 @@ import YerAcCore
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.model.updateDisk()
+                self?.model.updates.resumeIfSafe()
                 if self?.popover.isShown == true, self?.model.page == 4 { self?.model.updateSystem() }
             }
         }
@@ -62,7 +67,7 @@ import YerAcCore
         if popover.isShown { popover.performClose(nil) }
         else { model.refreshLoginStatus(); NSApp.activate(ignoringOtherApps: true); popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY); popover.contentViewController?.view.window?.makeKey() }
     }
-    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply { model.busy ? .terminateCancel : .terminateNow }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply { (model.scanning || model.cleaning) ? .terminateCancel : .terminateNow }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !popover.isShown { toggle() }; return false }
 }
 

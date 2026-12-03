@@ -9,6 +9,8 @@ import YerAcCore
     @Published var selected = Set<String>()
     @Published var notices: [String] = []
     @Published var history: [CleanupRecord] = []
+    let updates = UpdateController()
+    @Published var updateBusy = false
     @Published var scanning = false
     @Published var cleaning = false
     @Published var progress = ""
@@ -97,7 +99,8 @@ import YerAcCore
         if let data = try? Data(contentsOf: historyURL), let records = try? JSONDecoder().decode([CleanupRecord].self, from: data) { history = records }
         refreshLoginStatus()
     }
-    var busy: Bool { scanning || cleaning }
+    var busy: Bool { scanning || cleaning || updateBusy }
+    var canUpdate: Bool { !scanning && !cleaning && !cleanupScanInFlight && !reviewScanInFlight }
     var warning: Bool { disk.needsWarning(percent: warningPercent, minimumGB: minimumGB) }
     var visible: [Candidate] { items.filter { showAdvanced || !$0.review } }
     var chosen: [Candidate] { visible.filter { selected.contains($0.id) } }
