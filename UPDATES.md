@@ -30,7 +30,7 @@ The feed and archive are Ed25519 signed. Only the public key belongs in `Resourc
 
 ## Developer ID / Mac App Store
 
-Sparkle's Ed25519 archive/feed signatures verify the update publisher; they are **not** Apple Developer ID signing or notarization. Current public builds remain ad-hoc signed until an Apple Developer Program identity is configured.
+Sparkle's Ed25519 archive/feed signatures verify the update publisher; they are **not** Apple Developer ID signing or notarization. Official releases from 1.4.1 use Developer ID signing and notarization; 1.4.0 and earlier archives remain ad-hoc signed. See [SIGNING.md](SIGNING.md) for the local Fastlane preparation workflow.
 
 For website distribution set `YERAC_SIGN_IDENTITY` to the Developer ID Application identity when building. Nested Sparkle code is signed inside-out. Notarize and staple the finished app using Apple's tools before making the final ZIP/DMG and update feed; changing the archive later invalidates its update signature. Check Gatekeeper and notarization results before publishing. Apple account authentication is configured locally, never embedded in source.
 

@@ -10,3 +10,11 @@ ui-verification.json
 .ui-qa/
 
 .update-signing/
+
+.local/
+
+fastlane/report.xml
+
+__pycache__/
+
+*.pyc

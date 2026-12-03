@@ -7,9 +7,9 @@ ENGLISH
 3. In Settings, choose a language and optionally enable Launch at login.
 4. Scan, select items, and review the final deletion confirmation.
 
-This release is ad-hoc signed, not Apple-notarized. macOS may require you to
-approve a downloaded app in Privacy & Security. Only install if you trust
-the published source, or build it yourself.
+Official releases starting with 1.4.1 use Apple Developer ID signing and
+notarization. Verify the published SHA256 checksums and download source.
+A build you create yourself may be ad-hoc signed unless you configure signing.
 Apple guidance: https://support.apple.com/guide/mac-help/mh40616/mac
 
 TÜRKÇE
@@ -18,10 +18,10 @@ TÜRKÇE
 3. Ayarlar'dan dili seçebilir ve Oturum açınca başlat'ı açabilirsin.
 4. Tara, öğeleri seç ve son silme özetini kontrol et.
 
-Bu sürüm yerel (ad-hoc) imzalıdır; Apple noter onayı yoktur. macOS,
-Gizlilik ve Güvenlik'ten onay vermeni isteyebilir. Yalnızca yayımlanan
-kaynağa güveniyorsan yükle veya kendin derle.
+1.4.1 ile başlayan resmi sürümler Apple Developer ID ile imzalanır ve
+notarize edilir. İndirme kaynağını ve yayımlanan SHA256 özetlerini doğrula.
+Kendi derlediğin paket, imzalama ayarlamadıysan ad-hoc imzalı olabilir.
 
 Website: https://kustasoft.com
 Support: info@kustasoft.com
-Source: https://github.com/kustasoft/macos-cleaner-app-free
+Source: https://github.com/hsnbsst/macos-cleaner-app-free

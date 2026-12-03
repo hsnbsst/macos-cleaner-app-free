@@ -247,7 +247,7 @@ struct RootView: View {
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
                     UpdateCheckButton(updater: model.updates, blocked: model.busy || !model.canUpdate)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "6"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.1", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "7"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

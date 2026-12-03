@@ -72,7 +72,7 @@ Cleaning runs locally. History is stored in `~/Library/Application Support/YerAc
 
 ## Distribution
 
-Public binaries are **ad-hoc signed and not notarized**. They do not have an Apple Developer ID signature. macOS may block the initial launch; verify the download source and consult [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). The release includes `SHA256SUMS.txt` for integrity checks. You can also build from source.
+Official **1.4.1 and later releases are Developer ID signed and Apple-notarized**. Tickets are stapled to both the app and DMG, and Gatekeeper assessment must report `Notarized Developer ID` before release. `SHA256SUMS.txt` and the signed Sparkle feed are included. Earlier 1.4.0-and-older archives remain ad-hoc signed. A local source build defaults to ad-hoc signing unless a Developer ID identity is configured. See [SIGNING.md](SIGNING.md) for the Fastlane preparation workflow.
 
 ## Build and verify
 

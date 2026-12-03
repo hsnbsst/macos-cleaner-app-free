@@ -83,7 +83,7 @@ bash scripts/build.sh
 "Dist/Yer Aç.app/Contents/MacOS/YerAc" --disk-status
 ```
 
-`bash scripts/build.sh --universal` Intel ve Apple Silicon içeren uygulamayı üretir. Ardından `bash scripts/create-dmg.sh` ile DMG ve SHA256 özetleri hazırlanır. Varsayılan derleme yalnız mevcut işlemci mimarisini kullanır. Yerel kullanım için ad-hoc imzalıdır; Apple noter onayıyla dağıtılmış bir ürün değildir. `Dist/YerAc-macOS.zip` uygulamanın arşividir. Testler yalnız geçici test klasörlerini temizler; gerçek kullanıcı dosyalarında otomatik temizlik testi yapılmaz.
+`bash scripts/build.sh --universal` Intel ve Apple Silicon içeren uygulamayı üretir. Ardından `bash scripts/create-dmg.sh` ile DMG ve SHA256 özetleri hazırlanır. Varsayılan derleme yalnız mevcut işlemci mimarisini kullanır. 1.4.1 ve sonrası resmi dağıtımlar Developer ID imzalı ve Apple notarizasyonludur; uygulama ve DMG’ye noter biletleri eklenir. Önceki dağıtımlar ad-hoc imzalıdır. Yerel kaynak derlemesi, ayrıca imzalama ayarlanmadıysa ad-hoc imzalı kalır. Fastlane hazırlama akışı için [SIGNING.md](SIGNING.md) dosyasına bak. `Dist/YerAc-macOS.zip` uygulamanın arşividir. Testler yalnız geçici test klasörlerini temizler; gerçek kullanıcı dosyalarında otomatik temizlik testi yapılmaz.
 
 ## Tanıtım sayfası
 

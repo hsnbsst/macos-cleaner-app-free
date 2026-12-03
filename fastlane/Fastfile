@@ -1,0 +1,23 @@
+default_platform(:mac)
+ROOT = File.expand_path("..", __dir__)
+platform :mac do
+  desc "Check Developer ID identity and existing notarization API access (read only)"
+  lane :verify do
+    sh("python3", File.join(ROOT, "scripts/apple-distribution.py"), "check")
+  end
+  desc "Build and Developer ID sign the universal app"
+  lane :signed do
+    sh("python3", File.join(ROOT, "scripts/apple-distribution.py"), "check", "--identity-only")
+    sh("bash", File.join(ROOT, "scripts/build.sh"), "--universal")
+  end
+  desc "Notarize/staple existing signed app and DMG, then sign the final update feed; no publication"
+  lane :notarize_release do
+    sh("bash", File.join(ROOT, "scripts/notarize-release.sh"))
+  end
+  desc "Build, Developer ID sign, notarize/staple and prepare final distribution; no publication"
+  lane :distribute do
+    sh("python3", File.join(ROOT, "scripts/apple-distribution.py"), "check")
+    sh("bash", File.join(ROOT, "scripts/build.sh"), "--universal")
+    sh("bash", File.join(ROOT, "scripts/notarize-release.sh"))
+  end
+end
