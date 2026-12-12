@@ -30,17 +30,21 @@ Updates use the public GitHub release feed over HTTPS. Both the feed and ZIP mus
 
 **1.3.1 and earlier need one manual DMG install to acquire the updater.** New GitHub releases must include the signed `appcast.xml` and its matching archive; creating a release record alone is insufficient. See [release/update instructions](UPDATES.md). This mechanism is for the website/GitHub distribution. A future Mac App Store build must omit Sparkle and use the store's update system.
 
+## Compact menu bar (1.6)
+
+Free space, CPU temperature and highest fan RPM appear in small colored columns. Hover for exact per-fan readings. Low storage turns red; CPU temperature uses green/orange/red. Settings can restore the disk-only indicator. Enabling these metrics samples only CPU sensors and fan RPM every three seconds even with the panel closed, without process lists or full sensor discovery. Stale/unavailable readings show a dash.
+
 ## System monitor
 
 The Monitor tab samples CPU usage, physical RAM, available memory, wired/compressed memory, swap, OS-reported memory pressure, battery charge/power status, network traffic, uptime, thermal state, and the largest resident-memory processes. CPU and network charts retain up to 40 samples in memory. Sampling runs while the Monitor panel is visible, every three seconds. Activity Monitor can be opened for further process management; the app does not force-quit processes or purge RAM.
 
 Metrics use native macOS APIs. Battery condition and temperature appear only if published by the power-source API. Missing data is shown as unavailable. Thermal state is not a CPU temperature or a disk-health percentage. Network values are counter deltas on active `en*` interfaces, not an internet speed test; loopback and virtual VPN interfaces are excluded. RSS process values include shared memory and should not be summed as total RAM usage.
 
-## Fans and temperatures (1.5)
+## Fans and temperatures (1.6)
 
 **Monitor → Fans and temperatures** adds left/right RPM bars, factory fan limits, GPU names and available CPU, GPU, battery, enclosure, airflow/cooling and memory temperatures. Other readable temperature keys are included. Unsupported readings stay N/A; labels and available sensors vary by Mac model. Reads run locally while Monitor is visible.
 
-Compatible Intel Macs can optionally use **System / Maximum / Auto Maximum** fan modes after enabling the signed helper and approving it in macOS. Auto Maximum switches at CPU 80 °C and returns to system management after 30 seconds at or below 70 °C. Overrides are not saved; connection loss, sleep and expired heartbeats request system control. No arbitrary or low RPM setting is offered. **Apple Silicon fan control is disabled in this release; available readings remain supported.** Physical fan changes have not been tested on the development Mac; automated mutation tests use fake hardware. See [FANS.md](FANS.md) for compatibility, permissions and recovery limits.
+Compatible Intel Macs can optionally use **System / Manual / Maximum / Auto Maximum** fan modes after enabling the signed helper and approving it in macOS. Auto Maximum switches at CPU 80 °C and returns to system management after 30 seconds at or below 70 °C. Overrides are not saved; connection loss, sleep and expired heartbeats request system control. Manual sliders and numeric RPM fields apply only after pressing Apply and are restricted to factory limits. CPU/GPU 90 °C or OS serious thermal pressure can raise a manual target to maximum; lost CPU readings return control to the system. **Apple Silicon fan control is disabled in this release; available readings remain supported.** Automated mutation tests use fake hardware; see [release validation](VERIFICATION-1.6.md) for live verification. See [FANS.md](FANS.md) for compatibility, permissions and recovery limits.
 
 ## Trash
 

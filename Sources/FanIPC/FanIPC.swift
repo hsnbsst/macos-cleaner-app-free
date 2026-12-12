@@ -20,5 +20,6 @@ public enum FanService {
 @objc public protocol FanControlIPC {
     func heartbeat(reply: @escaping (Data) -> Void)
     func setMode(_ mode: String, reply: @escaping (Data) -> Void)
+    func setManual(_ data: Data, reply: @escaping (Data) -> Void)
     func releaseControl(reply: @escaping (Data) -> Void)
 }

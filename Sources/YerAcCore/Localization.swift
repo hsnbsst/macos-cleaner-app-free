@@ -15,6 +15,27 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 
 public enum L10n {
     public static let english: [String: String] = [
+        "Hedef": "Target",
+        "%@ hedef RPM": "%@ target RPM",
+        "Geri dönüş ayrıntısı: %@": "Reset detail: %@",
+        "Geçersiz fan hedefi. Her fan için fabrika alt/üst sınırları içinde RPM seç.": "Invalid fan target. Choose an RPM within each fan’s factory limits.",
+        "CPU sıcaklığı okunamadı; manuel kontrol kapatılıp sistem yönetimine dönüldü.": "CPU temperature became unavailable; the override ended and control returned to the system.",
+        "%@ hedefi/modu doğrulanamadı; sistem moduna dönüş denendi.": "The %@ target/mode could not be verified; a return to system mode was attempted.",
+        "%@ yazma isteği reddedildi (kod %@); sistem moduna dönüş denendi.": "The %@ write was rejected (code %@); a return to system mode was attempted.",
+        "Hedef: %@ RPM": "Target: %@ RPM",
+        "RPM’leri uygula": "Apply RPM targets",
+        "Her fanı kendi fabrika sınırlarında ayarla. Kaydırıcıyı değiştirmek tek başına komut göndermez; Uygula’ya bas. Hedefler açılışta yeniden uygulanmaz.": "Adjust each fan within its factory limits. Moving a slider does not send a command; press Apply. Targets are not reapplied on startup.",
+        "Isı koruması: manuel hedef geçici olarak maksimuma yükseltildi.": "Thermal protection: the manual target was temporarily raised to maximum.",
+        "Manuel modda CPU 90 °C’ye ulaşırsa, GPU 90 °C’ye ulaşırsa veya macOS ciddi ısınma bildirirse maksimum uygulanır. CPU 80 °C’ye düşünce ve diğer uyarılar bitince manuel hedefe dönülür. CPU sensörü kaybolursa sistem yönetimine dönülür.": "Manual mode uses maximum if CPU or GPU reaches 90 °C or macOS reports serious thermal pressure. It restores the manual target at CPU 80 °C or below once other warnings clear. Losing the CPU sensor returns control to the system.",
+        "Önceki sürümün fan yardımcısı çalışıyor. Yeni manuel kontrol ve düzeltmeler için yardımcısını güncelle.": "The previous fan helper is running. Refresh it to use the new manual controls and fixes.",
+        "Fan yardımcısını güncelle": "Refresh fan helper",
+        "İsteğe bağlı yardımcı macOS onayıyla çalışır. Yalnız sınırlandırılmış fan komutlarını kabul eder; sıcaklık okumak için gerekli değildir.": "The optional helper runs with macOS approval. It accepts only bounded fan commands and is not needed for temperature readings.",
+        "Sıcaklık ve fan verileri bekleniyor.": "Waiting for temperature and fan readings.",
+        "CPU sıcaklığı: %@": "CPU temperature: %@",
+        "BOŞ": "FREE",
+        "Küçük renkli disk, CPU ve fan göstergeleri": "Compact colored disk, CPU and fan indicators",
+        "Açıkken CPU sıcaklığı ve en yüksek fan RPM’si, panel kapalıyken de 3 saniyede bir okunur. Ayrıntılar için göstergenin üzerine gel.": "When enabled, CPU temperature and peak fan RPM refresh every 3 seconds even with the panel closed. Hover over the indicator for details.",
+
         "Sistem": "System",
         "Maksimum": "Maximum",
         "Otomatik Maksimum": "Auto Maximum",

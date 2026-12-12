@@ -22,7 +22,8 @@ static int32_t call(uint32_t c, Packet *in, Packet *out) {
     size_t size=sizeof(*out); memset(out,0,size);
     kern_return_t result=IOConnectCallStructMethod(c,2,in,sizeof(*in),out,&size);
     if(result!=KERN_SUCCESS) return result;
-    if(size!=sizeof(*out) || out->result!=0) return kIOReturnNotFound;
+    if(size!=sizeof(*out)) return kIOReturnBadArgument;
+    if(out->result!=0) return (int32_t)(0x01000000u | out->result);
     return KERN_SUCCESS;
 }
 uint32_t yac_smc_open(void) {

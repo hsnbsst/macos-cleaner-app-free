@@ -8,6 +8,7 @@ import YerAcCore
     let model = AppModel()
     private var status: NSStatusItem!
     private let popover = NSPopover()
+    private let metricsView=StatusMetricsView(frame:NSRect(x:0,y:0,width:156,height:22))
     private var timer: Timer?
     private var subscriptions = Set<AnyCancellable>()
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -32,12 +33,14 @@ import YerAcCore
         }.store(in: &subscriptions)
         model.statusChanged = { [weak self] in self?.refreshStatus() }
         refreshStatus()
+        model.updateMenuHardware()
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.model.updateDisk()
                 self?.model.updates.resumeIfSafe()
                 self?.model.fans.pulse()
                 if self?.popover.isShown == true, self?.model.page == 4 { self?.model.updateSystem() }
+                else {self?.model.updateMenuHardware()}
             }
         }
         let event = NSAppleEventManager.shared().currentAppleEvent
@@ -51,18 +54,27 @@ import YerAcCore
     private func refreshStatus() {
         guard let button = status?.button else { return }
         let warning = model.warning
-        let image = NSImage(systemSymbolName: warning ? "exclamationmark.triangle.fill" : "externaldrive", accessibilityDescription: "Yer Aç")
-        image?.isTemplate = !warning
-        button.image = image
-        button.contentTintColor = warning ? .systemRed : .labelColor
-        button.imagePosition = .imageLeading
-        button.attributedTitle = NSAttributedString(string: L(" %@ boş", byteText(model.disk.available)), attributes: [
-            .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: warning ? .semibold : .regular),
-            .foregroundColor: warning ? NSColor.systemRed : NSColor.labelColor
-        ])
-        button.toolTip = L("Yer Aç · %@ · %@ boş", L("%%%ld dolu", Int(model.disk.usedFraction * 100)), byteText(model.disk.available))
-        button.setAccessibilityLabel(L("Yer Aç, %@ boş disk alanı%@", byteText(model.disk.available), warning ? L(", disk dolmak üzere") : ""))
+        if model.compactMenuMetrics {
+            if status.length != 156{status.length=156}
+            if button.image != nil{button.image=nil}
+            if !button.title.isEmpty{button.title=""}
+            if metricsView.superview == nil {button.addSubview(metricsView)}
+            metricsView.frame=NSRect(x:0,y:0,width:156,height:button.bounds.height)
+            metricsView.autoresizingMask=[.height,.width]
+            metricsView.update(disk:model.disk,hardware:model.menuHardware,warning:warning)
+        }else{
+            metricsView.removeFromSuperview();status.length=NSStatusItem.variableLength
+            let image=NSImage(systemSymbolName:warning ? "exclamationmark.triangle.fill":"externaldrive",accessibilityDescription:"Yer Aç")
+            image?.isTemplate = !warning;button.image=image;button.imagePosition = .imageLeading
+            button.attributedTitle=NSAttributedString(string:L(" %@ boş",byteText(model.disk.available)),attributes:[
+                .font:NSFont.monospacedDigitSystemFont(ofSize:10,weight:.medium),.foregroundColor:warning ? NSColor.systemRed:NSColor.labelColor])
+        }
+        button.contentTintColor=warning ? .systemRed:.labelColor
+        let details=StatusMetricsView.details(model.menuHardware)
+        button.toolTip=L("Yer Aç · %@ · %@ boş",L("%%%ld dolu",Int(model.disk.usedFraction*100)),byteText(model.disk.available))+"\n"+details
+        button.setAccessibilityLabel(L("Yer Aç, %@ boş disk alanı%@",byteText(model.disk.available),warning ? L(", disk dolmak üzere"):"" )+", "+details)
     }
+
     @objc func toggle() {
         guard let button = status.button else { return }
         if popover.isShown { popover.performClose(nil) }

@@ -8,13 +8,17 @@ Ayarlar bölümünden **Sistem / Türkçe / English** dili seçilebilir. İsteğ
 
 **Hakkında** bölümünde sürüm, [kustasoft.com](https://kustasoft.com), [info@kustasoft.com](mailto:info@kustasoft.com) ve kaynak kod bağlantıları bulunur.
 
-## Fanlar ve sıcaklıklar (1.5)
+## Küçük renkli menü çubuğu (1.6)
+
+Üst çubukta boş alan, CPU sıcaklığı ve en yüksek fan RPM’si küçük renkli sütunlarda görünür. Üzerine gelince fanların ayrı RPM değerleri gösterilir. Düşük disk alanı kırmızı; CPU sıcaklığı yeşil/turuncu/kırmızıdır. Ayarlardan yalnız disk göstergesine dönülebilir. Açıkken CPU sensörleri ve fan RPM’si panel kapalıyken de 3 saniyede bir okunur; süreç listesi veya tüm sensör keşfi yapılmaz. Eski/okunamayan ölçüm çizgiyle gösterilir.
+
+## Fanlar ve sıcaklıklar (1.6)
 
 **İzle → Fanlar ve sıcaklıklar** bölümünde sol/sağ fan RPM’si, hız çubukları, fabrika alt/üst sınırları, GPU adları ve okunabilen CPU, GPU, pil, kasa, hava akışı/soğutma ve bellek sıcaklıkları görünür. Ek sıcaklık sensörleri anahtar adlarıyla listelenir. Sensörler modele göre değişir; okunamayan ölçümler N/A gösterilir. Veriler yerel olarak, İzle açıkken üç saniyede bir okunur.
 
-Uyumlu Intel Mac’lerde **Sistem / Maksimum / Otomatik Maksimum** kontrolü isteğe bağlıdır. Önce imzalı uygulamayı Applications klasörüne kur, **Fan kontrolünü etkinleştir…** düğmesini kullan ve gerekiyorsa macOS Giriş Öğeleri ve Uzantılar bölümünde yardımcıyı onayla. Kurulum/güncelleme bu izni kendiliğinden açmaz. Otomatik Maksimum CPU 80 °C’de maksimuma geçer; 70 °C ve altında 30 saniye sonra sistem yönetimine döner. Mod kaydedilmez; bağlantı kaybı, uyku ve süresi dolan kalp atışı sistem moduna dönüş ister. Kullanıcı tanımlı/düşük RPM ayarı yoktur. Maksimum mod ses ve güç tüketimini artırabilir.
+Uyumlu Intel Mac’lerde **Sistem / Manuel / Maksimum / Otomatik Maksimum** kontrolü isteğe bağlıdır. Önce imzalı uygulamayı Applications klasörüne kur, **Fan kontrolünü etkinleştir…** düğmesini kullan ve gerekiyorsa macOS Giriş Öğeleri ve Uzantılar bölümünde yardımcıyı onayla. Kurulum/güncelleme bu izni kendiliğinden açmaz. Otomatik Maksimum CPU 80 °C’de maksimuma geçer; 70 °C ve altında 30 saniye sonra sistem yönetimine döner. Mod kaydedilmez; bağlantı kaybı, uyku ve süresi dolan kalp atışı sistem moduna dönüş ister. Manuel modda fan başına kaydırıcı ve sayısal RPM alanı vardır; Uygula düğmesine basılmadan komut gönderilmez. Hedefler yalnız fabrika sınırlarında kabul edilir. CPU/GPU 90 °C veya macOS ciddi ısınma durumu manuel hedefi maksimuma yükseltebilir; CPU sensörü kaybolursa sistem yönetimine dönülür. Maksimum mod ses ve güç tüketimini artırabilir.
 
-**Apple Silicon fan kontrolü bu sürümde kapalıdır; erişilebilen RPM ve sıcaklıklar okunabilir.** Sensör etiketleri fiziksel konum/çekirdek sayısı veya arıza garantisi değildir. Geliştirme Mac’inde gerçek değerler yalnız okunarak doğrulandı; fiziksel fan hızı değişimi denenmedi. Yazma ve güvenlik senaryoları sahte donanımla test edildi. Teknik ayrıntılar, izinler ve kurtarma sınırları: [FANS.md](FANS.md).
+**Apple Silicon fan kontrolü bu sürümde kapalıdır; erişilebilen RPM ve sıcaklıklar okunabilir.** Sensör etiketleri fiziksel konum/çekirdek sayısı veya arıza garantisi değildir. 1.5’te yalnız okumalar doğrulanmıştı; 1.6 canlı test durumu [sürüm doğrulama notundadır](VERIFICATION-1.6.md). Yazma ve güvenlik senaryoları sahte donanımla da test edildi. Teknik ayrıntılar, izinler ve kurtarma sınırları: [FANS.md](FANS.md).
 
 ## Çalıştırma
 
@@ -83,7 +87,7 @@ Silinen dosyalar Çöp Kutusu'na taşınmaz; bu yüzden yalnız yeniden oluştur
 
 ## Derleme ve doğrulama
 
-Xcode / Swift 5.9+ gereklidir. Harici paket bağımlılığı yoktur.
+Xcode / Swift 5.9+ gereklidir. Sparkle 2.10.1 paket bağımlılığı sabitlenmiştir.
 
 ```sh
 swift test --disable-sandbox --cache-path .swiftpm/cache

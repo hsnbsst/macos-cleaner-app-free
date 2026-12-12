@@ -30,7 +30,7 @@ public enum ScanStop: String, Codable {
     }
 }
 public struct ScanReport: Codable {
-    public var version = "1.5.0"
+    public var version = "1.6.0"
     public var started: Date
     public var elapsed: Double
     public var entries: Int

@@ -24,6 +24,12 @@ import YerAcCore
     private var cleanupWatchdog: Task<Void, Never>?
     @Published var page = 0 { didSet { if page == 4 { fans.refresh();updateSystem() } } }
     @Published var system = SystemReading()
+    @Published var menuHardware=HardwareReading()
+    @Published var compactMenuMetrics=UserDefaults.standard.object(forKey:"compactMenuMetrics") as? Bool ?? true {
+        didSet{UserDefaults.standard.set(compactMenuMetrics,forKey:"compactMenuMetrics");statusChanged?()}
+    }
+    private let menuMonitor=HardwareMonitor(gpuNames:[])
+    private var samplingMenu=false
     @Published var cpuHistory: [Double] = []
     @Published var downloadHistory: [Double] = []
     @Published var uploadHistory: [Double] = []
@@ -136,6 +142,16 @@ import YerAcCore
     }
     func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }
     func updateDisk() { if let value = DiskReading.current() { disk = value }; statusChanged?() }
+    func updateMenuHardware() {
+        guard compactMenuMetrics,!samplingMenu,!busy else{return}
+        samplingMenu=true;let monitor=menuMonitor
+        monitorQueue.async{[weak self] in
+            let reading=monitor.sample(summaryOnly:true)
+            Task{@MainActor [weak self] in
+                guard let self else{return};self.menuHardware=reading;self.samplingMenu=false;self.statusChanged?()
+            }
+        }
+    }
     func updateSystem() {
         guard !samplingSystem else { return }; samplingSystem = true
         let monitor = self.monitor
@@ -144,6 +160,7 @@ import YerAcCore
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.system = reading; self.samplingSystem = false
+                if let hardware=reading.hardware{self.menuHardware=hardware;self.statusChanged?()}
                 if let cpu = reading.cpu { self.cpuHistory = Array((self.cpuHistory + [cpu.used]).suffix(40)) }
                 if let network = reading.network {
                     self.downloadHistory = Array((self.downloadHistory + [network.download]).suffix(40))

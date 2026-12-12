@@ -188,6 +188,8 @@ struct RootView: View {
                     if let error = model.loginError { Text(error).font(.caption).foregroundStyle(.red) }
                 }
                 settingSection(L("Menü çubuğu uyarısı")) {
+                    Toggle(L("Küçük renkli disk, CPU ve fan göstergeleri"),isOn:$model.compactMenuMetrics)
+                    Text(L("Açıkken CPU sıcaklığı ve en yüksek fan RPM’si, panel kapalıyken de 3 saniyede bir okunur. Ayrıntılar için göstergenin üzerine gel.")).font(.caption).foregroundStyle(.secondary)
                     HStack { Text(L("Boş alan eşiği")); Spacer(); Text(L("%%%ld", Int(model.warningPercent))).monospacedDigit().foregroundStyle(mint) }
                     Slider(value: $model.warningPercent, in: 5...50, step: 5)
                     HStack { Text(L("En az boş alan")); Spacer(); Text("\(Int(model.minimumGB)) GB").monospacedDigit().foregroundStyle(mint) }
@@ -247,7 +249,7 @@ struct RootView: View {
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
                     UpdateCheckButton(updater: model.updates, blocked: model.busy || !model.canUpdate)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.5.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "8"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.6.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "9"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

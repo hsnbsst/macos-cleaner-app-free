@@ -40,9 +40,15 @@ public protocol SMCTransport: AnyObject {
     func temperatureKeys() -> [String]
 }
 public enum HardwareError: LocalizedError {
-    case unsupported, conflict, verification, reset
+    case unsupported, conflict, verification, reset, invalidTarget, sensorLost
+    case readback(String), write(String,Int32), recovery(String,String)
     public var errorDescription: String? {
         switch self {
+        case .recovery(let command,let reset):return command+"\n"+L("Geri dönüş ayrıntısı: %@",reset)
+        case .invalidTarget:return L("Geçersiz fan hedefi. Her fan için fabrika alt/üst sınırları içinde RPM seç.")
+        case .sensorLost:return L("CPU sıcaklığı okunamadı; manuel kontrol kapatılıp sistem yönetimine dönüldü.")
+        case .readback(let key):return L("%@ hedefi/modu doğrulanamadı; sistem moduna dönüş denendi.",key)
+        case .write(let key,let code):return L("%@ yazma isteği reddedildi (kod %@); sistem moduna dönüş denendi.",key,String(format:"0x%08X",UInt32(bitPattern:code)))
         case .unsupported:return L("Bu Mac’te güvenli fan kontrolü desteklenmiyor.")
         case .conflict:return L("Fanlar başka bir uygulama tarafından yönetiliyor. Önce o uygulamadan sistem moduna dön.")
         case .verification:return L("Fan komutu doğrulanamadı; sistem moduna dönüş denendi.")
@@ -68,7 +74,8 @@ public final class SMCClient: SMCTransport {
         guard key.utf8.count==4,value.bytes.count<=32,!value.bytes.isEmpty else { throw HardwareError.unsupported }
         lock.lock();defer{lock.unlock()};var v=YACSMCValue();v.size=UInt32(value.bytes.count)
         withUnsafeMutableBytes(of:&v.bytes){ $0.copyBytes(from:value.bytes) }
-        guard yac_smc_write(connection,key,&v)==0 else { throw HardwareError.verification }
+        let result=yac_smc_write(connection,key,&v)
+        guard result==0 else { throw HardwareError.write(key,result) }
     }
     public func temperatureKeys() -> [String] {
         guard let count=read("#KEY")?.number,count.isFinite,count>0,count<=4096 else { return [] }
@@ -127,7 +134,9 @@ public struct TemperatureDefinition {
     public var id:String,name:String,group:TemperatureGroup,keys:[String]
     public init(_ id:String,_ name:String,_ group:TemperatureGroup,_ keys:[String]){self.id=id;self.name=name;self.group=group;self.keys=keys}
 }
-public final class HardwareMonitor {
+public final class HardwareMonitor: @unchecked Sendable {
+    // All mutable discovery state is protected; sampling can move to the utility queue.
+    private let sampleLock=NSLock()
     public let transport:SMCTransport
     private var extras:[String]?
     private let gpuNames:[String]
@@ -161,8 +170,9 @@ public final class HardwareMonitor {
             .init("memory",L("Bellek yakınlığı"),.memory,["TM0P","Tm0P","Tm0p"])
         ];return result
     }
-    public func sample() -> HardwareReading {
-        var r=HardwareReading();r.gpuNames=gpuNames
+    public func sample(summaryOnly:Bool=false) -> HardwareReading {
+        sampleLock.lock();defer{sampleLock.unlock()}
+        var r=HardwareReading();r.gpuNames=summaryOnly ? []:gpuNames
         if let n=transport.read("FNum")?.number,n.isFinite,(0...6).contains(n),n.rounded()==n {
             r.available=true
             for id in 0..<Int(n) {
@@ -174,14 +184,14 @@ public final class HardwareMonitor {
                 r.fans.append(FanReading(id:id,name:Int(n)==2 ? (id==0 ? L("Sol fan"):L("Sağ fan")):L("Fan %ld",id+1),rpm:valid("F\(id)Ac"),minimum:valid("F\(id)Mn"),maximum:valid("F\(id)Mx"),manual:manual))
             }
         }
-        let catalog=Self.catalog
+        let catalog=Self.catalog.filter{!summaryOnly || $0.group == .cpu}
         var known=Set(catalog.flatMap(\.keys))
         for definition in catalog {
             let temperature=definition.keys.compactMap{ Self.validTemperature(transport.read($0)?.number) }.first
             r.temperatures.append(TemperatureReading(id:definition.id,name:definition.name,group:definition.group,celsius:temperature))
         }
-        if extras==nil { extras=Array(transport.temperatureKeys().filter{!known.contains($0)}.prefix(160)) }
-        for key in extras ?? [] {
+        if !summaryOnly,extras==nil { extras=Array(transport.temperatureKeys().filter{!known.contains($0)}.prefix(160)) }
+        for key in summaryOnly ? []:(extras ?? []) {
             guard known.insert(key).inserted,let celsius=Self.validTemperature(transport.read(key)?.number) else{continue}
             #if arch(arm64)
             let group:TemperatureGroup=key.hasPrefix("Tp") || key.hasPrefix("Te") ? .cpu : (key.hasPrefix("Tg") ? .gpu:.other)
@@ -192,7 +202,7 @@ public final class HardwareMonitor {
         }
         r.available = r.available || r.temperatures.contains{$0.celsius != nil}
         #if arch(x86_64)
-        r.controlSupported = IntelFanHardware(transport:transport).controlSupported
+        if !summaryOnly {r.controlSupported = IntelFanHardware(transport:transport).controlSupported}
         #endif
         return r
     }

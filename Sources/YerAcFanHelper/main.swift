@@ -86,6 +86,16 @@ private final class Endpoint:NSObject,FanControlIPC {
             reply(self.controller.response())
         }catch{reply(self.controller.response(error:error.localizedDescription))}
     }}
+    func setManual(_ data:Data,reply:@escaping(Data)->Void){controller.queue.async{
+        guard Controller.isConsoleUser(self.uid),self.controller.owner==nil || self.controller.owner==self.id,
+              data.count<=2048,let targets=try? JSONDecoder().decode([FanTarget].self,from:data),
+              (1...6).contains(targets.count) else{reply(self.controller.response(error:HardwareError.invalidTarget.localizedDescription));return}
+        do{
+            try self.controller.engine.setManual(targets)
+            self.controller.owner=self.id;self.controller.ownerUID=self.uid
+            reply(self.controller.response())
+        }catch{reply(self.controller.response(error:error.localizedDescription))}
+    }}
     func releaseControl(reply:@escaping(Data)->Void){controller.queue.async{
         guard self.controller.owner==nil || self.controller.owner==self.id else{reply(self.controller.response(error:HardwareError.conflict.localizedDescription));return}
         do{try self.controller.engine.reset();self.controller.owner=nil;self.controller.ownerUID=nil;reply(self.controller.response())}
