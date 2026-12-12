@@ -1,3 +1,5 @@
 "NSDesktopFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
 "NSDocumentsFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
 "NSDownloadsFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
+
+"NSSystemExtensionUsageDescription" = "Seçtiğin uygulamaların giden ağ bağlantılarını izlemek ve engellemek için isteğe bağlı ağ filtresi.";

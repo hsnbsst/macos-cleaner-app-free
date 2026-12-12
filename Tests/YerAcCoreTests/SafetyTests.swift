@@ -19,6 +19,13 @@ final class SafetyTests: XCTestCase {
     func item(_ url: URL, category: CleanupCategory = .cache, project: URL? = nil) -> Candidate {
         Candidate(title: "Fixture", detail: "Test", path: url.path, category: category, bytes: 10, project: project?.path, stamp: FileStamp.read(url))
     }
+    func testNewExclusionRejectsPriorCleanupCandidate()throws{
+        let root=try file("Library/Caches/Blender/keep/data.bin").deletingLastPathComponent().deletingLastPathComponent(),candidate=item(root)
+        XCTAssertTrue(policy.permits(candidate))
+        let guarded=SafetyPolicy(home:home,excluded:[root.appendingPathComponent("keep")])
+        XCTAssertFalse(guarded.permits(candidate));XCTAssertThrowsError(try Cleaner(policy:guarded).validate(candidate))
+        XCTAssertTrue(FileManager.default.fileExists(atPath:root.appendingPathComponent("keep/data.bin").path))
+    }
     func testWarningUsesBothThresholds() {
         let ample = DiskReading(total: 1_000_000_000_000, available: 300_000_000_000)
         XCTAssertFalse(ample.needsWarning(percent: 15, minimumGB: 20))

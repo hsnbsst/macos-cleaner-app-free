@@ -57,7 +57,7 @@ public final class Scanner {
             while let (directory, depth) = stack.popLast(), !cancellation.isCancelled, budget.check() {
               autoreleasepool {
                 guard directories < 25_000, budget.check(entry: true) else { output.notices.append(L("Klasör sınırına ulaşıldı; daha dar bir proje klasörü seçebilirsin.")); stack.removeAll(); return }
-                guard LocalFiles.local(directory), visited.insert(directory.path).inserted else { return }
+                guard !policy.exclusions.contains(directory), LocalFiles.local(directory), visited.insert(directory.path).inserted else { return }
                 directories += 1
                 if directories.isMultiple(of: 250) { progress(L("Proje araması · %ld klasör", directories)) }
                 if fm.fileExists(atPath: directory.appendingPathComponent("bin/flutter").path) && fm.fileExists(atPath: directory.appendingPathComponent("packages/flutter/pubspec.yaml").path) { return }

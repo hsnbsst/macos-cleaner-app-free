@@ -4,6 +4,12 @@ A small native macOS menu bar app to monitor disk space and system activity, cle
 
 [Türkçe](README.tr.md) · [Download DMG](https://github.com/hsnbsst/macos-cleaner-app-free/releases/latest/download/YerAc-macOS-universal.dmg) · [KustaSoft](https://kustasoft.com) · [Support](mailto:info@kustasoft.com)
 
+## New in 1.7
+
+- [Disk map, folder growth comparisons and duplicate review](ANALYSIS.md). Selected duplicates go to Trash, with a retained copy.
+- Folder exclusions, optional cleanup reminder notifications and named fan presets.
+- [Optional outbound app firewall](NETWORK.md): connection metadata, app allow/block, destination rules, temporary allowances and pause. Requires explicit macOS system extension/filter approval. No packet payload inspection. A separate three-column workspace adds app search, rule editing and a live speed chart that works with the filter off. Delayed identity checks allow traffic; an unresponsive extension causes Yer Aç to disable its own filter.
+
 ## Install and use
 
 Open the DMG and drag **Yer Aç.app** into Applications. Open the app, then use **Scan → review and select items → Clean selected**. A final confirmation appears before deletion. The app does not clean automatically.

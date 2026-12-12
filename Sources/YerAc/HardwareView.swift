@@ -75,6 +75,7 @@ struct HardwareView:View {
                     Text(L("RPM ve sıcaklık izleme kullanılabilir. Fan kontrolü yalnız doğrulanmış Intel SMC aygıtlarında açılır; Apple Silicon kontrolü bu sürümde desteklenmez.")).font(.caption2).foregroundStyle(.secondary)
                 }else{
                     helperControls
+                    FanPresetControls(controller:controller,fans:reading.fans,busy:model.busy || controller.working,targets:{validManualTargets ? reading.fans.map{FanTarget(id:$0.id,rpm:draft($0))}:nil})
                     Text(L("Otomatik Maksimum: CPU 80 °C’ye ulaşınca maksimum; 70 °C ve altında 30 saniye sonra sistem. Sensör kaybında, uykuya geçişte veya uygulama bağlantısı kesilince sistem yönetimine döner. Mod açılışta otomatik uygulanmaz.")).font(.caption2).foregroundStyle(.secondary)
                     Text(L("Manuel modda CPU 90 °C’ye ulaşırsa, GPU 90 °C’ye ulaşırsa veya macOS ciddi ısınma bildirirse maksimum uygulanır. CPU 80 °C’ye düşünce ve diğer uyarılar bitince manuel hedefe dönülür. CPU sensörü kaybolursa sistem yönetimine dönülür." )).font(.caption2).foregroundStyle(.secondary)
                     Text(L("Maksimum mod daha fazla fan sesi ve güç tüketimi oluşturabilir.")).font(.caption2).foregroundStyle(.secondary)
@@ -134,7 +135,7 @@ struct HardwareView:View {
     }
     private var validManualTargets:Bool {
         !reading.fans.isEmpty && reading.fans.allSatisfy{fan in
-            guard let low=fan.minimum,let high=fan.maximum,let value=Double(targetText[fan.id] ?? ""),value.isFinite else{return false}
+            guard let low=fan.minimum,let high=fan.maximum,let value=Double(targetText[fan.id] ?? String(format:"%.0f",draft(fan))),value.isFinite else{return false}
             return (max(1,low)...max(max(1,low),high)).contains(value)
         }
     }

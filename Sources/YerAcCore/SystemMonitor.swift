@@ -69,7 +69,7 @@ public final class SystemMonitor: @unchecked Sendable {
     private var previousNetwork: [String: [UInt64]]?
     private var previousTime: Double?
     public init() {}
-    public func sample(includeProcesses: Bool = true) -> SystemReading {
+    public func sample(includeProcesses: Bool = true, includeHardware:Bool = true) -> SystemReading {
         lock.lock(); defer { lock.unlock() }
         var reading = SystemReading()
         if let previousTime, ProcessInfo.processInfo.systemUptime - previousTime > 15 { previousCPU = nil; previousNetwork = nil }
@@ -85,7 +85,7 @@ public final class SystemMonitor: @unchecked Sendable {
             if let previousCPU { reading.cpu = CPULoad.between(previousCPU, ticks) }
             previousCPU = ticks
         }
-        reading.hardware=hardwareMonitor.sample()
+        if includeHardware{reading.hardware=hardwareMonitor.sample()}
         reading.memory = memory(host)
         reading.battery = battery()
         let network = networkCounters(), now = ProcessInfo.processInfo.systemUptime

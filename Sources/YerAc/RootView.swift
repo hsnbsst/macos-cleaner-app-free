@@ -17,6 +17,8 @@ struct RootView: View {
                 tab(L("İzle"), symbol: "chart.xyaxis.line", page: 4)
                 tab(L("Temizlik"), symbol: "sparkles", page: 0)
                 tab(L("İncele"), symbol: "folder.badge.questionmark", page: 6)
+                tab(L("Analiz"),symbol:"square.grid.2x2",page:7)
+                tab(L("Ağ"),symbol:"network",page:8)
                 tab(L("Çöp"), symbol: "trash", page: 5)
                 tab(L("Geçmiş"), symbol: "clock.arrow.circlepath", page: 1)
                 tab(L("Ayarlar"), symbol: "slider.horizontal.3", page: 2)
@@ -29,6 +31,8 @@ struct RootView: View {
                 case 4: MonitorView(model: model)
                 case 5: TrashView(model: model)
                 case 6: ReviewView(model: model)
+                case 7: AnalysisView(model:model,controller:model.analysis)
+                case 8: NetworkView(controller:model.network)
                 default: cleaning
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -178,6 +182,12 @@ struct RootView: View {
                         ForEach(AppLanguage.allCases) { language in Text(language.title).tag(language) }
                     }.pickerStyle(.menu).id(model.language).disabled(model.busy)
                 }
+                settingSection(L("Hariç tutulan klasörler")){
+                    ForEach(model.excludedPaths,id:\.self){path in HStack{Text(path.replacingOccurrences(of:NSHomeDirectory(),with:"~")).font(.caption).lineLimit(2);Spacer();Button{model.excludedPaths.removeAll{$0==path}}label:{Image(systemName:"minus.circle")}.disabled(model.busy)}}
+                    Button(L("Hariç tutulacak klasör ekle…")){model.chooseExclusion()}.disabled(model.busy)
+                    Text(L("Bu klasörler ve içlerindeki dosyalar temizlik, inceleme, analiz ve Çöp işlemlerinden korunur.")).font(.caption).foregroundStyle(.secondary)
+                }
+                ReminderSettings(controller:model.reminders).disabled(model.busy)
                 settingSection(L("Güncellemeler")) { UpdateSettingsView(updater: model.updates, blocked: model.busy || !model.canUpdate) }
                 settingSection(L("Başlangıç")) {
                     Toggle(L("Oturum açınca başlat"), isOn: Binding(get: { model.loginEnabled }, set: { model.setLoginEnabled($0) }))
@@ -187,9 +197,14 @@ struct RootView: View {
                     if model.loginNeedsApproval { Button(L("Giriş Öğeleri ayarını aç")) { model.openLoginSettings() } }
                     if let error = model.loginError { Text(error).font(.caption).foregroundStyle(.red) }
                 }
+                settingSection(L("Menü çubuğu göstergeleri")) {
+                    Toggle(L("Boş disk alanı"),isOn:$model.menuShowDisk)
+                    Toggle(L("CPU sıcaklığı"),isOn:$model.menuShowCPU)
+                    Toggle(L("Fan hızı (RPM)"),isOn:$model.menuShowFan)
+                    Toggle(L("Ağ indirme / yükleme hızı"),isOn:$model.menuNetworkRates)
+                    Text(L("Göstergeleri ayrı ayrı açıp kapatabilirsin. Hepsi kapalıyken yalnız Yer Aç simgesi görünür; uygulama arka planda çalışmaya devam eder.")).font(.caption).foregroundStyle(.secondary)
+                }
                 settingSection(L("Menü çubuğu uyarısı")) {
-                    Toggle(L("Küçük renkli disk, CPU ve fan göstergeleri"),isOn:$model.compactMenuMetrics)
-                    Text(L("Açıkken CPU sıcaklığı ve en yüksek fan RPM’si, panel kapalıyken de 3 saniyede bir okunur. Ayrıntılar için göstergenin üzerine gel.")).font(.caption).foregroundStyle(.secondary)
                     HStack { Text(L("Boş alan eşiği")); Spacer(); Text(L("%%%ld", Int(model.warningPercent))).monospacedDigit().foregroundStyle(mint) }
                     Slider(value: $model.warningPercent, in: 5...50, step: 5)
                     HStack { Text(L("En az boş alan")); Spacer(); Text("\(Int(model.minimumGB)) GB").monospacedDigit().foregroundStyle(mint) }
@@ -249,7 +264,7 @@ struct RootView: View {
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
                     UpdateCheckButton(updater: model.updates, blocked: model.busy || !model.canUpdate)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.6.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "9"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.7.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

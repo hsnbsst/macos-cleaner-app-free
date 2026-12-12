@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.kustasoft.yerac.network-filter</string>
+	<key>CFBundleName</key>
+	<string>Yer Aç Network Filter</string>
+	<key>CFBundleExecutable</key>
+	<string>YerAcNetworkFilter</string>
+	<key>CFBundlePackageType</key>
+	<string>SYSX</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.7.0</string>
+	<key>CFBundleVersion</key>
+	<string>16</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NetworkExtension</key>
+	<dict>
+		<key>NEProviderClasses</key>
+		<dict>
+			<key>com.apple.networkextension.filter-data</key>
+			<string>YerAcNetworkFilter.FilterProvider</string>
+		</dict>
+		<key>NEMachServiceName</key>
+		<string>7FC38DD45K.com.kustasoft.yerac.network-filter</string>
+	</dict>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>Yer Aç, seçtiğin uygulamaların giden ağ bağlantılarını izlemek ve engellemek için isteğe bağlı ağ filtresi kullanır.</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>tr</string>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 KustaSoft</string>
+</dict>
+</plist>

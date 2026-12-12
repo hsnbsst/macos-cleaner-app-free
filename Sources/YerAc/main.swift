@@ -9,7 +9,12 @@ import YerAcCore
     private var status: NSStatusItem!
     private let popover = NSPopover()
     private let metricsView=StatusMetricsView(frame:NSRect(x:0,y:0,width:156,height:22))
+    private lazy var menuAppIcon:NSImage = {
+        if let url=Bundle.main.url(forResource:"AppIcon",withExtension:"icns"),let icon=NSImage(contentsOf:url){icon.size=NSSize(width:18,height:18);icon.isTemplate=false;return icon}
+        let icon=NSImage(systemSymbolName:"externaldrive.fill.badge.checkmark",accessibilityDescription:"Yer Aç")!;icon.isTemplate=true;return icon
+    }()
     private var timer: Timer?
+    private lazy var networkWindow=NetworkWindow(controller:model.network)
     private var subscriptions = Set<AnyCancellable>()
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let identifier = Bundle.main.bundleIdentifier,
@@ -20,6 +25,11 @@ import YerAcCore
         model.updates.beforeManualCheck = { [weak self] in self?.popover.performClose(nil) }
         model.updates.$sessionActive.assign(to: &model.$updateBusy)
         model.updates.start()
+        model.network.refresh()
+        model.network.openWorkspace={ [weak self] in self?.popover.performClose(nil);self?.networkWindow.show() }
+        model.network.trafficChanged={ [weak self] in self?.refreshStatus() }
+        model.analysis.objectWillChange.sink{[weak model] _ in model?.objectWillChange.send()}.store(in:&subscriptions)
+        model.network.objectWillChange.sink{[weak model] _ in model?.objectWillChange.send()}.store(in:&subscriptions)
         NSApp.setActivationPolicy(.accessory)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.target = self; status.button?.action = #selector(toggle)
@@ -34,11 +44,16 @@ import YerAcCore
         model.statusChanged = { [weak self] in self?.refreshStatus() }
         refreshStatus()
         model.updateMenuHardware()
+        if model.menuNetworkRates{model.network.sampleTraffic()}
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.model.updateDisk()
                 self?.model.updates.resumeIfSafe()
                 self?.model.fans.pulse()
+                if let self {
+                    if self.model.network.enabled || self.model.network.workspaceVisible || (self.popover.isShown && self.model.page==8){self.model.network.refresh()}
+                    if self.model.network.workspaceVisible || self.model.menuNetworkRates || (self.popover.isShown && self.model.page==8){self.model.network.sampleTraffic()}
+                }
                 if self?.popover.isShown == true, self?.model.page == 4 { self?.model.updateSystem() }
                 else {self?.model.updateMenuHardware()}
             }
@@ -53,26 +68,25 @@ import YerAcCore
     }
     private func refreshStatus() {
         guard let button = status?.button else { return }
-        let warning = model.warning
-        if model.compactMenuMetrics {
-            if status.length != 156{status.length=156}
-            if button.image != nil{button.image=nil}
-            if !button.title.isEmpty{button.title=""}
-            if metricsView.superview == nil {button.addSubview(metricsView)}
-            metricsView.frame=NSRect(x:0,y:0,width:156,height:button.bounds.height)
-            metricsView.autoresizingMask=[.height,.width]
-            metricsView.update(disk:model.disk,hardware:model.menuHardware,warning:warning)
+        let warning=model.warning,indicators=model.menuIndicators
+        if indicators.visible {
+            let width=CGFloat(indicators.width);if status.length != width{status.length=width}
+            button.image=nil;button.title="";button.imagePosition = .noImage
+            if metricsView.superview==nil{button.addSubview(metricsView)}
+            metricsView.frame=NSRect(x:0,y:0,width:width,height:button.bounds.height);metricsView.autoresizingMask=[.height,.width]
+            metricsView.update(disk:model.disk,hardware:model.menuHardware,warning:warning,network:indicators.network ? model.network.rates:nil,indicators:indicators)
         }else{
-            metricsView.removeFromSuperview();status.length=NSStatusItem.variableLength
-            let image=NSImage(systemSymbolName:warning ? "exclamationmark.triangle.fill":"externaldrive",accessibilityDescription:"Yer Aç")
-            image?.isTemplate = !warning;button.image=image;button.imagePosition = .imageLeading
-            button.attributedTitle=NSAttributedString(string:L(" %@ boş",byteText(model.disk.available)),attributes:[
-                .font:NSFont.monospacedDigitSystemFont(ofSize:10,weight:.medium),.foregroundColor:warning ? NSColor.systemRed:NSColor.labelColor])
+            metricsView.removeFromSuperview();status.length=NSStatusItem.squareLength
+            button.attributedTitle=NSAttributedString(string:"");button.title="";button.image=menuAppIcon;button.imagePosition = .imageOnly
         }
-        button.contentTintColor=warning ? .systemRed:.labelColor
-        let details=StatusMetricsView.details(model.menuHardware)
-        button.toolTip=L("Yer Aç · %@ · %@ boş",L("%%%ld dolu",Int(model.disk.usedFraction*100)),byteText(model.disk.available))+"\n"+details
-        button.setAccessibilityLabel(L("Yer Aç, %@ boş disk alanı%@",byteText(model.disk.available),warning ? L(", disk dolmak üzere"):"" )+", "+details)
+        button.contentTintColor = .labelColor
+        var details:[String]=[]
+        if indicators.disk{details.append(L("%@ boş",byteText(model.disk.available)));if warning{details.append(L("Disk dolmak üzere"))}}
+        let hardware=StatusMetricsView.details(model.menuHardware,showCPU:indicators.cpu,showFan:indicators.fan);if !hardware.isEmpty{details.append(hardware)}
+        if indicators.network{details.append(L("İndirme %@ · Yükleme %@",networkRateText(model.network.rates?.download),networkRateText(model.network.rates?.upload)))}
+        let description=details.isEmpty ? L("Yer Aç arka planda çalışıyor. Açmak için tıkla."):"Yer Aç · "+details.joined(separator:" · ")
+        button.toolTip=description;button.setAccessibilityLabel(description)
+
     }
 
     @objc func toggle() {
@@ -81,7 +95,7 @@ import YerAcCore
         else { model.refreshLoginStatus(); NSApp.activate(ignoringOtherApps: true); popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY); popover.contentViewController?.view.window?.makeKey() }
     }
     func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply {
-        guard !model.scanning && !model.cleaning else{return .terminateCancel}
+        guard !model.analysis.busy && !model.scanning && !model.cleaning else{return .terminateCancel}
         if model.fans.active {
             model.fans.release{_ in sender.reply(toApplicationShouldTerminate:true)}
             return .terminateLater

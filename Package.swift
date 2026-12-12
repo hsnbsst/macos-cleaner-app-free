@@ -10,10 +10,13 @@ let package = Package(
         .target(name: "CSMC", linkerSettings: [.linkedFramework("IOKit")]),
         .target(name: "YerAcCore", dependencies: ["CSMC"]),
         .target(name: "FanIPC"),
+        .target(name: "NetworkCore"),
+        .executableTarget(name: "YerAcNetworkFilter", dependencies: ["NetworkCore", "FanIPC"]),
         .executableTarget(name: "YerAcFanHelper", dependencies: ["YerAcCore", "FanIPC", "CSMC"]),
-        .executableTarget(name: "YerAc", dependencies: ["YerAcCore", "FanIPC", .product(name: "Sparkle", package: "Sparkle")],
+        .executableTarget(name: "YerAc", dependencies: ["YerAcCore", "FanIPC", "NetworkCore", .product(name: "Sparkle", package: "Sparkle")],
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
-        .testTarget(name: "YerAcCoreTests", dependencies: ["YerAcCore"])
+        .testTarget(name: "YerAcCoreTests", dependencies: ["YerAcCore"]),
+        .testTarget(name: "NetworkCoreTests", dependencies: ["NetworkCore"])
     ],
     swiftLanguageVersions: [.v5]
 )

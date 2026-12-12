@@ -16,6 +16,14 @@ final class TrashTests: XCTestCase {
         try Data(text.utf8).write(to: file)
     }
     private func exists(_ path: String) -> Bool { FileManager.default.fileExists(atPath: home.appendingPathComponent(path).path) }
+    func testNewExclusionPreventsUsingAnOlderTrashSnapshot()throws{
+        try write(".Trash/keep/sub/important.txt")
+        let snapshot=try manager.scan()
+        let excluded=TrashManager(home:home,excluded:[trash.appendingPathComponent("keep/sub")])
+        XCTAssertTrue(try excluded.scan().items.isEmpty)
+        let result=excluded.clean(snapshot,selected:["keep"])
+        XCTAssertTrue(result.removed.isEmpty);XCTAssertTrue(exists(".Trash/keep/sub/important.txt"))
+    }
     func testSelectedTrashOnlyAndNestedFiles() throws {
         try write(".Trash/remove/sub/source.swift")
         try write(".Trash/remove/.env")

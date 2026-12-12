@@ -25,3 +25,9 @@ Kendi derlediğin paket, imzalama ayarlamadıysan ad-hoc imzalı olabilir.
 Website: https://kustasoft.com
 Support: info@kustasoft.com
 Source: https://github.com/hsnbsst/macos-cleaner-app-free
+
+NETWORK / AĞ (1.7)
+Network → Enable requires explicit macOS system extension and network filter approval.
+Ağ → Etkinleştir için macOS ağ uzantısı ve bağlantı filtresi onayı gerekir.
+The default is monitor-only. Rules are optional. Disable filter to stop filtering.
+İlk politika yalnız izlemedir. Kurallar isteğe bağlıdır. Filtreyi kapat ile durdurulur.

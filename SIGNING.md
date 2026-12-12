@@ -59,3 +59,7 @@ python3 -m unittest discover -s Tests/Distribution
 Gatekeeper should report **Notarized Developer ID**. Test launch on the supported macOS range and verify update discovery. The minimum deployment target remains macOS 14. A future Mac App Store build needs a separate sandbox-compatible distribution without Sparkle or root escalation.
 
 Official references: [Developer ID](https://developer.apple.com/help/account/certificates/create-developer-id-certificates), [notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow), [Fastlane notarize](https://docs.fastlane.tools/actions/notarize/).
+
+## Network extension profiles (1.7+)
+
+The signed distribution now also needs the two MAC_APP_DIRECT profiles described in [NETWORK.md](NETWORK.md). The build validates their app IDs, expiry, Developer ID all-device distribution and content-filter capability. Configure `YERAC_APP_PROFILE` and `YERAC_FILTER_PROFILE` privately. The containing app uses System Extension Install; both app and extension use only the content filter system extension entitlement. No additional entitlement is assigned to the fan helper. The notarization preflight checks all three universal binaries and the network profiles/entitlements.

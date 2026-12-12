@@ -2,6 +2,12 @@
 
 macOS 14 ve sonrası için, Türkçe ve İngilizce kullanılabilen menü çubuğu disk temizleyicisi.
 
+## 1.7 yenilikleri
+
+- [Disk haritası, klasör büyümesi karşılaştırması ve yinelenen dosya inceleme](ANALYSIS.md). Yalnız seçilen kopyalar Çöp’e taşınır; en az bir kopya korunur.
+- Hariç tutulan klasörler, isteğe bağlı temizlik hatırlatıcıları ve adlandırılmış fan profilleri.
+- [İsteğe bağlı uygulama ağ filtresi](NETWORK.md): giden bağlantılar, uygulama/ hedef bazında engelleme, geçici izin ve duraklatma. macOS uzantı/filtre onayı gerekir. Paket içeriği incelenmez. Ayrı üç sütunlu ağ merkezi, uygulama araması, kural düzenleme ve filtre kapalıyken de çalışan canlı hız grafiği içerir. Kimlik kontrolü gecikirse bağlantı açık bırakılır; uzantı yanıt vermezse Yer Aç kendi filtresini kapatır.
+
 ## Yeni özellikler
 
 Ayarlar bölümünden **Sistem / Türkçe / English** dili seçilebilir. İsteğe bağlı **girişte otomatik açılma** ayarı macOS’un Giriş Öğeleri hizmetini kullanır. Uygulamayı önce Applications veya kullanıcı Applications klasörüne taşı. macOS onay istiyorsa ayarlardaki düğmeyle Giriş Öğeleri’ni aç. Bu seçenek dosya temizliğini otomatik çalıştırmaz.

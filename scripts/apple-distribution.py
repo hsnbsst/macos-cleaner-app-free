@@ -50,13 +50,34 @@ def validate_app():
     team = identity()
     run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)])
     details = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', str(app)], capture_output=True, text=True, check=True).stderr
-    if 'Authority=Developer ID Application:' not in details or 'TeamIdentifier=' + team not in details or 'runtime' not in details or 'Timestamp=' not in details:
+    if 'Identifier=com.kustasoft.yerac\n' not in details or 'Authority=Developer ID Application:' not in details or 'TeamIdentifier=' + team not in details or 'runtime' not in details or 'Timestamp=' not in details:
         raise RuntimeError('App must have a timestamped Developer ID signature, Hardened Runtime and expected team')
+    run(['/usr/bin/lipo', str(app / 'Contents/MacOS/YerAc'), '-verify_arch', 'x86_64', 'arm64'])
     helper = app / 'Contents/Helpers/YerAcFanHelper'
     helper_details = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', str(helper)], capture_output=True, text=True, check=True).stderr
     if not all(value in helper_details for value in ('Identifier=com.kustasoft.yerac.fan-helper', 'Authority=Developer ID Application:', 'TeamIdentifier=' + team, 'runtime', 'Timestamp=')):
         raise RuntimeError('Fan helper must share the Developer ID team, use its fixed identifier and Hardened Runtime')
     run(['/usr/bin/lipo', str(helper), '-verify_arch', 'x86_64', 'arm64'])
+    extension = app / 'Contents/Library/SystemExtensions/com.kustasoft.yerac.network-filter.systemextension'
+    extension_details = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', str(extension)], capture_output=True, text=True, check=True).stderr
+    if not all(v in extension_details for v in ('Identifier=com.kustasoft.yerac.network-filter', 'Authority=Developer ID Application:', 'TeamIdentifier=' + team, 'runtime', 'Timestamp=')):
+        raise RuntimeError('Network filter must have the expected Developer ID signature and Hardened Runtime')
+    run(['/usr/bin/lipo', str(extension / 'Contents/MacOS/YerAcNetworkFilter'), '-verify_arch', 'x86_64', 'arm64'])
+    import plistlib
+    for bundle in (app, extension):
+        ent = subprocess.run(['/usr/bin/codesign', '-d', '--entitlements', ':-', str(bundle)], capture_output=True, check=True)
+        values = plistlib.loads(ent.stdout)
+        if values.get('com.apple.developer.networking.networkextension') != ['content-filter-provider-systemextension']:
+            raise RuntimeError('Missing or overly broad network filter entitlement')
+        if values.get('com.apple.security.application-groups') != [team + '.com.kustasoft.yerac']:
+            raise RuntimeError('Missing or overly broad IPC app group entitlement')
+        bundle_info = plistlib.loads((bundle / 'Contents/Info.plist').read_bytes())
+        if not bundle_info.get('NSSystemExtensionUsageDescription'):
+            raise RuntimeError('Missing system extension usage explanation')
+        if bundle == extension and bundle_info.get('NetworkExtension', {}).get('NEMachServiceName') != team + '.com.kustasoft.yerac.network-filter':
+            raise RuntimeError('Network Mach service does not match the app group/signing team')
+        if not (bundle / 'Contents/embedded.provisionprofile').is_file():
+            raise RuntimeError('Missing network provisioning profile')
     return app
 
 def notarize(path, label, max_seconds=1200):

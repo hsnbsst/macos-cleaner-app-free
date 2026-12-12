@@ -13,6 +13,7 @@ public struct CacheRule {
 
 public struct SafetyPolicy {
     public let home: URL
+    public let exclusions:Exclusions
     public let projectRoots: [URL]
     public let logRoots: [URL]
     public static let rules: [CacheRule] = [
@@ -36,7 +37,8 @@ public struct SafetyPolicy {
         .init("Godot önbelleği", "Library/Caches/Godot", busy: ["Godot"])
     ]
     public static let buildRelatives = ["build", ".dart_tool/flutter_build", "android/.gradle", "android/app/build", "android/build", "ios/build", "macos/build"]
-    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, projectRoots: [URL]? = nil, logRoots: [URL]? = nil) {
+    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, projectRoots: [URL]? = nil, logRoots: [URL]? = nil, excluded: [URL] = []) {
+        self.exclusions=Exclusions(excluded)
         self.home = home.standardizedFileURL
         self.projectRoots = (projectRoots ?? [home.appendingPathComponent("Desktop")]).map(\.standardizedFileURL)
         self.logRoots = logRoots ?? [URL(fileURLWithPath: "/Applications/XAMPP/xamppfiles/var/mysql"), URL(fileURLWithPath: "/Applications/XAMPP/xamppfiles/logs")]
@@ -75,7 +77,7 @@ public struct SafetyPolicy {
     }
     public func permits(_ item: Candidate) -> Bool {
         let p = URL(fileURLWithPath: item.path).standardizedFileURL
-        guard hasNoSymlinkAncestors(p) else { return false }
+        guard !exclusions.blocksTree(p), hasNoSymlinkAncestors(p) else { return false }
         if item.category != .oldLog {
             guard (try? p.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { return false }
         }

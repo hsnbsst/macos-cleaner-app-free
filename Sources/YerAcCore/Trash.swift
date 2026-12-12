@@ -47,7 +47,8 @@ public enum TrashError: LocalizedError {
 /// Descriptors anchor every recursive step. Symlinks are unlinked, never followed.
 public final class TrashManager {
     private let home: URL
-    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser) { self.home = home.standardizedFileURL }
+    private let exclusions:Exclusions
+    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, excluded:[URL]=[]) { self.home = home.standardizedFileURL;self.exclusions=Exclusions(excluded) }
     public var root: URL { home.appendingPathComponent(".Trash") }
 
     private func openRoot() throws -> (Int32, TrashIdentity) {
@@ -105,6 +106,7 @@ public final class TrashManager {
         let (fd, identity) = try openRoot(); defer { close(fd) }
         var items: [TrashItem] = []
         for name in try names(fd) {
+            if exclusions.blocksTree(home.appendingPathComponent(".Trash").appendingPathComponent(name)){continue}
             var nodes: [String: TrashIdentity] = [:], bytes: Int64 = 0, files = 0
             try inspect(name, parent: fd, relative: name, depth: 0, nodes: &nodes, bytes: &bytes, files: &files, cancellation: cancellation)
             items.append(TrashItem(name: name, bytes: bytes, fileCount: files, nodes: nodes))
@@ -120,6 +122,7 @@ public final class TrashManager {
             let (fd, identity) = try openRoot(); defer { close(fd) }
             guard identity.sameObject(snapshot.root) else { throw TrashError.changed }
             for item in items {
+                if exclusions.blocksTree(home.appendingPathComponent(".Trash").appendingPathComponent(item.name)){record.skipped.append(item.name);continue}
                 if cancellation.isCancelled { record.skipped.append(TrashError.cancelled.localizedDescription); break }
                 do {
                     // A complete fresh manifest must match before any part is removed.

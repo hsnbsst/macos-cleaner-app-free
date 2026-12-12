@@ -1,3 +1,5 @@
 "NSDesktopFolderUsageDescription" = "To find build outputs and files you choose to review in selected folders.";
 "NSDocumentsFolderUsageDescription" = "To find build outputs and files you choose to review in selected folders.";
 "NSDownloadsFolderUsageDescription" = "To find build outputs and files you choose to review in selected folders.";
+
+"NSSystemExtensionUsageDescription" = "An optional network filter to monitor and block outbound connections for apps you choose.";

@@ -11,6 +11,18 @@ import YerAcCore
     @Published var history: [CleanupRecord] = []
     let fans = FanController()
     let updates = UpdateController()
+    let analysis=AnalysisController()
+    let network=NetworkController()
+    let reminders=ReminderController()
+    @Published var excludedPaths=UserDefaults.standard.stringArray(forKey:"excludedPaths") ?? [] {
+        didSet{UserDefaults.standard.set(Array(excludedPaths.prefix(128)),forKey:"excludedPaths");items=[];selected=[];hasScanned=false;clearReview();trashSnapshot=nil;trashSelected=[];analysis.invalidate()}
+    }
+    var excludedURLs:[URL]{excludedPaths.map{URL(fileURLWithPath:$0)}}
+    func chooseExclusion(){
+        guard !busy,excludedPaths.count<128 else{return}
+        let panel=NSOpenPanel();panel.canChooseFiles=false;panel.canChooseDirectories=true
+        if panel.runModal() == .OK,let url=panel.url,!excludedPaths.contains(url.path){excludedPaths.append(url.standardizedFileURL.path)}
+    }
     @Published var updateBusy = false
     @Published var scanning = false
     @Published var cleaning = false
@@ -25,9 +37,11 @@ import YerAcCore
     @Published var page = 0 { didSet { if page == 4 { fans.refresh();updateSystem() } } }
     @Published var system = SystemReading()
     @Published var menuHardware=HardwareReading()
-    @Published var compactMenuMetrics=UserDefaults.standard.object(forKey:"compactMenuMetrics") as? Bool ?? true {
-        didSet{UserDefaults.standard.set(compactMenuMetrics,forKey:"compactMenuMetrics");statusChanged?()}
-    }
+    @Published var menuShowDisk=UserDefaults.standard.object(forKey:"menuShowDisk") as? Bool ?? true {didSet{UserDefaults.standard.set(menuShowDisk,forKey:"menuShowDisk");statusChanged?()}}
+    @Published var menuShowCPU=UserDefaults.standard.object(forKey:"menuShowCPU") as? Bool ?? (UserDefaults.standard.object(forKey:"compactMenuMetrics") as? Bool ?? true) {didSet{UserDefaults.standard.set(menuShowCPU,forKey:"menuShowCPU");statusChanged?()}}
+    @Published var menuShowFan=UserDefaults.standard.object(forKey:"menuShowFan") as? Bool ?? (UserDefaults.standard.object(forKey:"compactMenuMetrics") as? Bool ?? true) {didSet{UserDefaults.standard.set(menuShowFan,forKey:"menuShowFan");statusChanged?()}}
+    @Published var menuNetworkRates=UserDefaults.standard.object(forKey:"menuNetworkRates") as? Bool ?? true {didSet{UserDefaults.standard.set(menuNetworkRates,forKey:"menuNetworkRates");statusChanged?()}}
+    var menuIndicators:MenuIndicators{MenuIndicators(disk:menuShowDisk,cpu:menuShowCPU,fan:menuShowFan,network:menuNetworkRates)}
     private let menuMonitor=HardwareMonitor(gpuNames:[])
     private var samplingMenu=false
     @Published var cpuHistory: [Double] = []
@@ -106,14 +120,14 @@ import YerAcCore
         if let data = try? Data(contentsOf: historyURL), let records = try? JSONDecoder().decode([CleanupRecord].self, from: data) { history = records }
         refreshLoginStatus()
     }
-    var busy: Bool { scanning || cleaning || updateBusy }
-    var canUpdate: Bool { !fans.working && !scanning && !cleaning && !cleanupScanInFlight && !reviewScanInFlight }
+    var busy: Bool { scanning || cleaning || updateBusy || analysis.busy }
+    var canUpdate: Bool { !analysis.busy && !network.working && !fans.working && !scanning && !cleaning && !cleanupScanInFlight && !reviewScanInFlight }
     var warning: Bool { disk.needsWarning(percent: warningPercent, minimumGB: minimumGB) }
     var visible: [Candidate] { items.filter { showAdvanced || !$0.review } }
     var chosen: [Candidate] { visible.filter { selected.contains($0.id) } }
     var chosenBytes: Int64 { chosen.reduce(0) { $0 + $1.bytes } }
     var availableBytes: Int64 { visible.reduce(0) { $0 + $1.bytes } }
-    var policy: SafetyPolicy { SafetyPolicy(projectRoots: roots.map { URL(fileURLWithPath: $0) }) }
+    var policy: SafetyPolicy { SafetyPolicy(projectRoots: roots.map { URL(fileURLWithPath: $0) }, excluded:excludedURLs) }
     var canConfigureLogin: Bool {
         let app = Bundle.main.bundleURL.standardizedFileURL
         return app.isWithin(URL(fileURLWithPath: "/Applications")) || app.isWithin(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications"))
@@ -143,7 +157,7 @@ import YerAcCore
     func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }
     func updateDisk() { if let value = DiskReading.current() { disk = value }; statusChanged?() }
     func updateMenuHardware() {
-        guard compactMenuMetrics,!samplingMenu,!busy else{return}
+        guard (menuShowCPU || menuShowFan),!samplingMenu,!busy else{return}
         samplingMenu=true;let monitor=menuMonitor
         monitorQueue.async{[weak self] in
             let reading=monitor.sample(summaryOnly:true)
@@ -181,7 +195,7 @@ import YerAcCore
         panel.message = L("İnceleme için klasörü macOS penceresinden seç. Hiçbir dosya otomatik taşınmaz.")
         if panel.runModal() == .OK, let root = panel.url {
             clearReview()
-            if ReviewManager().acceptsFileRoot(root) { reviewRoot = root; reviewFolderChosen = true }
+            if ReviewManager(excluded:excludedURLs).acceptsFileRoot(root) { reviewRoot = root; reviewFolderChosen = true }
             else { var output = ReviewScan(); output.notices = [L("Kendi kullanıcı klasöründe bir belge veya indirme klasörü seç. Sistem, Library ve araç kurulumları incelenmez.")]; reviewScan = output }
         }
     }
@@ -192,11 +206,12 @@ import YerAcCore
         }
         if reviewScope == .files && !reviewFolderChosen { chooseReviewRoot(); guard reviewFolderChosen else { return } }
         clearReview(); scanning = true; reviewScanning = true; reviewScanInFlight = true
+        let manager=ReviewManager(excluded:excludedURLs)
         let token = Cancellation(), scope = reviewScope, root = reviewRoot, recursive = reviewRecursive, generation = UUID(); cancellation = token; reviewGeneration = generation
         Task.detached(priority: .utility) { [self] in
             let scoped = root.startAccessingSecurityScopedResource()
             defer { if scoped { root.stopAccessingSecurityScopedResource() } }
-            let output = ReviewManager().scan(scope: scope, fileRoot: root, recursiveFiles: recursive, cancellation: token)
+            let output = manager.scan(scope: scope, fileRoot: root, recursiveFiles: recursive, cancellation: token)
             await MainActor.run {
                 self.reviewScanInFlight = false
                 guard self.reviewGeneration == generation else { return }
@@ -206,9 +221,10 @@ import YerAcCore
     }
     func moveReviewedToTrash() {
         guard !busy, !cleanupScanInFlight, !reviewScanInFlight, !reviewChosen.isEmpty else { return }
+        let manager=ReviewManager(excluded:excludedURLs)
         let items = reviewChosen, token = Cancellation(); cancellation = token; cleaning = true
         Task.detached(priority: .utility) { [self] in
-            let result = ReviewManager().moveToTrash(items, cancellation: token)
+            let result = manager.moveToTrash(items, cancellation: token)
             await MainActor.run {
                 self.cleaning = false; self.reviewResult = result; self.reviewSelected.removeAll(); self.reviewScan = nil
                 var record = CleanupRecord(); record.movedToTrash = true; record.removed = result.moved; record.errors = result.errors
@@ -219,20 +235,22 @@ import YerAcCore
     var trashBytes: Int64 { trashChosen.reduce(0) { $0 + $1.bytes } }
     func scanTrash() {
         guard !busy, !cleanupScanInFlight, !reviewScanInFlight else { return }
+        let manager=TrashManager(excluded:excludedURLs)
         scanning = true; trashSelected.removeAll(); trashSnapshot = nil; trashError = nil; trashResult = nil
         let token = Cancellation(); cancellation = token
         Task.detached(priority: .utility) { [self] in
             do {
-                let snapshot = try TrashManager().scan(cancellation: token)
+                let snapshot = try manager.scan(cancellation: token)
                 await MainActor.run { self.trashSnapshot = snapshot; self.scanning = false }
             } catch { await MainActor.run { self.trashError = error.localizedDescription; self.scanning = false } }
         }
     }
     func cleanTrash() {
         guard !busy, !cleanupScanInFlight, !reviewScanInFlight, let snapshot = trashSnapshot, !trashChosen.isEmpty else { return }
+        let manager=TrashManager(excluded:excludedURLs)
         let selected = trashSelected, token = Cancellation(); cancellation = token; cleaning = true
         Task.detached(priority: .utility) { [self] in
-            let record = TrashManager().clean(snapshot, selected: selected, cancellation: token)
+            let record = manager.clean(snapshot, selected: selected, cancellation: token)
             await MainActor.run {
                 self.cleaning = false; self.trashResult = record; self.trashSnapshot = nil; self.trashSelected.removeAll()
                 self.saveHistory(record); self.updateDisk()

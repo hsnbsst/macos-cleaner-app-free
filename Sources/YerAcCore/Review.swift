@@ -67,11 +67,12 @@ public enum ReviewError: LocalizedError {
 /// macOS Trash; it never calls removeItem, rm, or the administrator helper.
 public final class ReviewManager {
     public let home: URL
+    public let exclusions:Exclusions
     private let applicationRoots: [URL]
     private let runningPaths: () -> [String]
     private let fileBusy: (URL) -> Bool
     private let mover: (URL) throws -> Void
-    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, applicationRoots: [URL]? = nil,
+    public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, excluded: [URL] = [], applicationRoots: [URL]? = nil,
                 runningPaths: @escaping () -> [String] = {
                     Command.run("/bin/ps", ["-axo", "comm="], timeout: 5).text.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }
                 }, fileBusy: @escaping (URL) -> Bool = {
@@ -79,6 +80,7 @@ public final class ReviewManager {
                 }, mover: @escaping (URL) throws -> Void = {
                     try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
                 }) {
+        self.exclusions=Exclusions(excluded)
         self.home = home.standardizedFileURL
         self.applicationRoots = applicationRoots ?? [URL(fileURLWithPath: "/Applications"), home.appendingPathComponent("Applications")]
         self.runningPaths = runningPaths; self.fileBusy = fileBusy; self.mover = mover
@@ -88,13 +90,13 @@ public final class ReviewManager {
     }
     public func acceptsFileRoot(_ root: URL) -> Bool {
         let root = root.standardizedFileURL
-        guard plain(root), ReviewStamp(root)?.directory == true, root.isWithin(home), !root.samePath(as: home), !cloudPath(root) else { return false }
+        guard !exclusions.contains(root), plain(root), ReviewStamp(root)?.directory == true, root.isWithin(home), !root.samePath(as: home), !cloudPath(root) else { return false }
         return !["Library", "Applications", ".Trash", ".ssh", ".aws", ".config", ".local", ".gradle", ".npm", "development", "esp"].contains { root.isWithin(home.appendingPathComponent($0)) }
     }
     private func protected(_ url: URL) -> Bool {
         let name = url.lastPathComponent.lowercased(), ext = url.pathExtension.lowercased()
         let extensions: Set<String> = ["pem", "key", "jks", "keystore", "p12", "pfx", "mobileprovision", "sqlite", "sqlite3", "db", "db3", "sql", "mmdb", "realm", "mdb", "accdb", "rdb", "dbf", "ibd", "json", "plist", "yaml", "yml", "toml", "ini", "conf", "config", "ipa", "apk", "aab", "xcarchive", "dsym", "dart", "swift", "c", "cpp", "h", "m", "mm", "py", "js", "ts", "tsx", "jsx", "java", "kt", "kts", "gradle", "cmake", "xcconfig", "cs", "csproj", "sln", "mjs", "cjs", "rb", "php", "rs", "go", "sh", "jar", "aar", "class", "dex", "so", "dylib", "dll", "jmod"]
-        return cloudPath(url) || name.hasPrefix(".") || ["service-account", "adminsdk", "credential", "secret", "privatekey"].contains(where: { name.contains($0) }) || ["agents.md", "id_rsa", "id_ed25519", "id_ecdsa", "adb", "fastboot", "sdkmanager", "emulator", "makefile", "dockerfile", "podfile", "gemfile"].contains(name) || extensions.contains(ext) || [".db-wal", ".db-shm", ".db-journal", ".sqlite-wal", ".sqlite-shm", ".sqlite3-wal", ".sqlite3-shm", ".keychain-db"].contains(where: { name.hasSuffix($0) })
+        return exclusions.blocksTree(url) || cloudPath(url) || name.hasPrefix(".") || ["service-account", "adminsdk", "credential", "secret", "privatekey"].contains(where: { name.contains($0) }) || ["agents.md", "id_rsa", "id_ed25519", "id_ecdsa", "adb", "fastboot", "sdkmanager", "emulator", "makefile", "dockerfile", "podfile", "gemfile"].contains(name) || extensions.contains(ext) || [".db-wal", ".db-shm", ".db-journal", ".sqlite-wal", ".sqlite-shm", ".sqlite3-wal", ".sqlite3-shm", ".keychain-db"].contains(where: { name.hasSuffix($0) })
     }
     private func cloudPath(_ url: URL) -> Bool {
         if (try? url.resourceValues(forKeys: [.isUbiquitousItemKey]).isUbiquitousItem) == true { return true }
@@ -120,6 +122,9 @@ public final class ReviewManager {
         }
         return false
     }
+    public func permitsDuplicate(_ url:URL)->Bool {
+        plain(url) && url.isWithin(home) && LocalFiles.local(url) && ReviewStamp(url)?.regular == true && !protected(url) && !hasProjectAncestor(url)
+    }
     private func kind(_ url: URL, stamp: ReviewStamp, scope: ReviewScope, now: Date) -> ReviewKind? {
         let age = now.timeIntervalSince(stamp.modified)
         guard stamp.regular, !protected(url) else { return nil }
@@ -133,7 +138,7 @@ public final class ReviewManager {
         if scope == .applications { return scanApplications(cancellation: cancellation) }
         var output = ReviewScan()
         let root = (scope == .logs ? home.appendingPathComponent("Library/Logs") : (fileRoot ?? home.appendingPathComponent("Downloads"))).standardizedFileURL
-        guard plain(root), ReviewStamp(root)?.directory == true, let rootStamp = FileStamp.read(root), scope == .logs || acceptsFileRoot(root) else {
+        guard !exclusions.contains(root), plain(root), ReviewStamp(root)?.directory == true, let rootStamp = FileStamp.read(root), scope == .logs || acceptsFileRoot(root) else {
             output.notices = [L("Klasör okunamadı veya inceleme kapsamı dışında. İzinleri kontrol et.")]; return output
         }
         let deadline = Date().addingTimeInterval(max(0, timeBudget))
@@ -219,7 +224,7 @@ public final class ReviewManager {
         for item in items {
             if cancellation.isCancelled { break }
             do {
-                guard item.blockedReason == nil, plain(item.root), plain(item.url), item.url.isWithin(item.root),
+                guard !exclusions.blocksTree(item.url), item.blockedReason == nil, plain(item.root), plain(item.url), item.url.isWithin(item.root),
                       FileStamp.read(item.root) == item.rootStamp, ReviewStamp(item.url) == item.stamp else { throw ReviewError.changed }
                 if item.kind == .application {
                     guard item.url.deletingLastPathComponent().samePath(as: item.root),
