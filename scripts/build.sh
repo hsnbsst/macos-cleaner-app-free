@@ -12,8 +12,11 @@ case "$MODE" in
 esac
 DIST="$PROJECT/Dist"
 APP="$DIST/Yer Aç.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Helpers" "$APP/Contents/Library/LaunchDaemons"
+# Discard only the generated app’s old stapled ticket before rebuilding.
+rm -f -- "$APP/Contents/CodeResources"
 YERAC_BINARIES=()
+YERAC_HELPERS=()
 YERAC_SPARKLE_ARTIFACT=""
 for YERAC_ARCH in "${YERAC_ARCHES[@]}"; do
     YERAC_FLAGS=(--arch "$YERAC_ARCH" --scratch-path "$PROJECT/.build/release-$YERAC_ARCH" -c release --disable-sandbox --cache-path "$PROJECT/.swiftpm/cache"
@@ -22,14 +25,17 @@ for YERAC_ARCH in "${YERAC_ARCHES[@]}"; do
     swift build "${YERAC_FLAGS[@]}"
     YERAC_BIN_DIR="$(swift build "${YERAC_FLAGS[@]}" --show-bin-path)"
     YERAC_BINARIES+=("$YERAC_BIN_DIR/YerAc")
+    YERAC_HELPERS+=("$YERAC_BIN_DIR/YerAcFanHelper")
     YERAC_SPARKLE_ARTIFACT="$PROJECT/.build/release-$YERAC_ARCH/artifacts/sparkle/Sparkle"
 done
 if [ "${#YERAC_BINARIES[@]}" -eq 2 ]; then
     /usr/bin/lipo -create "${YERAC_BINARIES[@]}" -output "$APP/Contents/MacOS/YerAc"
+    /usr/bin/lipo -create "${YERAC_HELPERS[@]}" -output "$APP/Contents/Helpers/YerAcFanHelper"
 else
     cp "${YERAC_BINARIES[0]}" "$APP/Contents/MacOS/YerAc"
+    cp "${YERAC_HELPERS[0]}" "$APP/Contents/Helpers/YerAcFanHelper"
 fi
-/usr/bin/strip -S -x "$APP/Contents/MacOS/YerAc"
+/usr/bin/strip -S -x "$APP/Contents/MacOS/YerAc" "$APP/Contents/Helpers/YerAcFanHelper"
 mkdir -p "$APP/Contents/Frameworks"
 YERAC_SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
 # Only replace the generated framework in this output app.
@@ -39,6 +45,8 @@ rm -rf -- "$YERAC_SPARKLE"
 rm -rf -- "$YERAC_SPARKLE/Versions/B/XPCServices" "$YERAC_SPARKLE/XPCServices"
 cp "$PROJECT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$PROJECT/LICENSE" "$APP/Contents/Resources/LICENSE.txt"
+cp "$PROJECT/Resources/SMC-reference-LICENSE.txt" "$APP/Contents/Resources/SMC-reference-LICENSE.txt"
+cp "$PROJECT/Resources/com.kustasoft.yerac.fans.plist" "$APP/Contents/Library/LaunchDaemons/"
 cp "$YERAC_SPARKLE_ARTIFACT/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
 for YERAC_LANGUAGE in en tr; do
     mkdir -p "$APP/Contents/Resources/$YERAC_LANGUAGE.lproj"
@@ -51,7 +59,8 @@ YERAC_SIGN_FLAGS=(--force --sign "$YERAC_CODE_IDENTITY")
 if [ "$YERAC_CODE_IDENTITY" != "-" ]; then
     YERAC_SIGN_FLAGS+=(--options runtime --timestamp)
 fi
-# Sign nested code inside-out. Do not use --deep to sign Sparkle.
+# Sign nested code inside-out. Do not use --deep for signing.
+/usr/bin/codesign "${YERAC_SIGN_FLAGS[@]}" --identifier com.kustasoft.yerac.fan-helper "$APP/Contents/Helpers/YerAcFanHelper"
 /usr/bin/codesign "${YERAC_SIGN_FLAGS[@]}" "$YERAC_SPARKLE/Versions/B/Autoupdate"
 /usr/bin/codesign "${YERAC_SIGN_FLAGS[@]}" "$YERAC_SPARKLE/Versions/B/Updater.app"
 /usr/bin/codesign "${YERAC_SIGN_FLAGS[@]}" "$YERAC_SPARKLE"
@@ -59,4 +68,5 @@ fi
 /usr/bin/codesign --verify --deep --strict "$APP"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$APP" "$DIST/YerAc-macOS.zip"
 /usr/bin/lipo -archs "$APP/Contents/MacOS/YerAc"
+/usr/bin/lipo -archs "$APP/Contents/Helpers/YerAcFanHelper"
 printf 'App ready: %s\n' "$APP"

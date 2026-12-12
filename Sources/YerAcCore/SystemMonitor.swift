@@ -49,6 +49,7 @@ public struct ProcessReading: Identifiable, Codable {
     }
 }
 public struct SystemReading: Codable {
+    public var hardware: HardwareReading?
     public var cpu: CPULoad?
     public var memory: MemoryReading?
     public var battery: BatteryReading?
@@ -63,6 +64,7 @@ public struct SystemReading: Codable {
 /// Sampling state is protected by a lock. No UI, interception, or privileged APIs.
 public final class SystemMonitor: @unchecked Sendable {
     private let lock = NSLock()
+    private let hardwareMonitor=HardwareMonitor()
     private var previousCPU: [UInt32]?
     private var previousNetwork: [String: [UInt64]]?
     private var previousTime: Double?
@@ -83,6 +85,7 @@ public final class SystemMonitor: @unchecked Sendable {
             if let previousCPU { reading.cpu = CPULoad.between(previousCPU, ticks) }
             previousCPU = ticks
         }
+        reading.hardware=hardwareMonitor.sample()
         reading.memory = memory(host)
         reading.battery = battery()
         let network = networkCounters(), now = ProcessInfo.processInfo.systemUptime

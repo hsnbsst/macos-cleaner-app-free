@@ -9,6 +9,7 @@ import YerAcCore
     @Published var selected = Set<String>()
     @Published var notices: [String] = []
     @Published var history: [CleanupRecord] = []
+    let fans = FanController()
     let updates = UpdateController()
     @Published var updateBusy = false
     @Published var scanning = false
@@ -21,7 +22,7 @@ import YerAcCore
     private var cleanupGeneration: UUID?
     private var cleanupGuard: ScanGuard?
     private var cleanupWatchdog: Task<Void, Never>?
-    @Published var page = 0 { didSet { if page == 4 { updateSystem() } } }
+    @Published var page = 0 { didSet { if page == 4 { fans.refresh();updateSystem() } } }
     @Published var system = SystemReading()
     @Published var cpuHistory: [Double] = []
     @Published var downloadHistory: [Double] = []
@@ -100,7 +101,7 @@ import YerAcCore
         refreshLoginStatus()
     }
     var busy: Bool { scanning || cleaning || updateBusy }
-    var canUpdate: Bool { !scanning && !cleaning && !cleanupScanInFlight && !reviewScanInFlight }
+    var canUpdate: Bool { !fans.working && !scanning && !cleaning && !cleanupScanInFlight && !reviewScanInFlight }
     var warning: Bool { disk.needsWarning(percent: warningPercent, minimumGB: minimumGB) }
     var visible: [Candidate] { items.filter { showAdvanced || !$0.review } }
     var chosen: [Candidate] { visible.filter { selected.contains($0.id) } }

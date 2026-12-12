@@ -36,6 +36,12 @@ The Monitor tab samples CPU usage, physical RAM, available memory, wired/compres
 
 Metrics use native macOS APIs. Battery condition and temperature appear only if published by the power-source API. Missing data is shown as unavailable. Thermal state is not a CPU temperature or a disk-health percentage. Network values are counter deltas on active `en*` interfaces, not an internet speed test; loopback and virtual VPN interfaces are excluded. RSS process values include shared memory and should not be summed as total RAM usage.
 
+## Fans and temperatures (1.5)
+
+**Monitor → Fans and temperatures** adds left/right RPM bars, factory fan limits, GPU names and available CPU, GPU, battery, enclosure, airflow/cooling and memory temperatures. Other readable temperature keys are included. Unsupported readings stay N/A; labels and available sensors vary by Mac model. Reads run locally while Monitor is visible.
+
+Compatible Intel Macs can optionally use **System / Maximum / Auto Maximum** fan modes after enabling the signed helper and approving it in macOS. Auto Maximum switches at CPU 80 °C and returns to system management after 30 seconds at or below 70 °C. Overrides are not saved; connection loss, sleep and expired heartbeats request system control. No arbitrary or low RPM setting is offered. **Apple Silicon fan control is disabled in this release; available readings remain supported.** Physical fan changes have not been tested on the development Mac; automated mutation tests use fake hardware. See [FANS.md](FANS.md) for compatibility, permissions and recovery limits.
+
 ## Trash
 
 The separate **Trash** tab scans only the current user's `~/.Trash` on this Mac. External-volume Trash is outside this release's scope. Review names and sizes, explicitly select entries, acknowledge permanent deletion, then confirm. Nothing is selected automatically. Trash entries may contain personal documents and photos; the cache/source protection rules below do not prevent deletion of Trash entries you explicitly select.
@@ -76,7 +82,7 @@ Official **1.4.1 and later releases are Developer ID signed and Apple-notarized*
 
 ## Build and verify
 
-Requires macOS, Xcode command line tools with Swift 5.9 or later, and the macOS SDK. Sparkle 2.10.1 is pinned through Swift Package Manager; its upstream license is bundled.
+Requires macOS, Xcode command line tools with Swift 5.9 or later, and the macOS SDK. Sparkle 2.10.1 is pinned through Swift Package Manager; its upstream license is bundled. The SMC reference notice from Stats (MIT) is bundled too.
 
 ```sh
 swift test --disable-sandbox --cache-path .swiftpm/cache
@@ -90,6 +96,7 @@ Outputs: `Dist/Yer Aç.app`, `Dist/YerAc-macOS.zip`, `Dist/YerAc-macOS-universal
 Tests clean only owned temporary fixtures, never actual user files. Read-only CLI checks:
 
 ```sh
+"Dist/Yer Aç.app/Contents/MacOS/YerAc" --hardware-status
 "Dist/Yer Aç.app/Contents/MacOS/YerAc" --system-status
 "Dist/Yer Aç.app/Contents/MacOS/YerAc" --disk-status
 "Dist/Yer Aç.app/Contents/MacOS/YerAc" --scan-summary

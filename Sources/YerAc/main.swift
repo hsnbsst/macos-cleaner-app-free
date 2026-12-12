@@ -36,6 +36,7 @@ import YerAcCore
             Task { @MainActor in
                 self?.model.updateDisk()
                 self?.model.updates.resumeIfSafe()
+                self?.model.fans.pulse()
                 if self?.popover.isShown == true, self?.model.page == 4 { self?.model.updateSystem() }
             }
         }
@@ -67,11 +68,22 @@ import YerAcCore
         if popover.isShown { popover.performClose(nil) }
         else { model.refreshLoginStatus(); NSApp.activate(ignoringOtherApps: true); popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY); popover.contentViewController?.view.window?.makeKey() }
     }
-    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply { (model.scanning || model.cleaning) ? .terminateCancel : .terminateNow }
+    func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply {
+        guard !model.scanning && !model.cleaning else{return .terminateCancel}
+        if model.fans.active {
+            model.fans.release{_ in sender.reply(toApplicationShouldTerminate:true)}
+            return .terminateLater
+        }
+        return .terminateNow
+    }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !popover.isShown { toggle() }; return false }
 }
 
-if CommandLine.arguments.contains("--system-status") {
+if CommandLine.arguments.contains("--hardware-status") {
+    let value=HardwareMonitor().sample()
+    let encoder=JSONEncoder();encoder.outputFormatting=[.prettyPrinted,.sortedKeys]
+    if let data=try? encoder.encode(value){print(String(decoding:data,as:UTF8.self))}
+} else if CommandLine.arguments.contains("--system-status") {
     let monitor = SystemMonitor()
     _ = monitor.sample(includeProcesses: false)
     Thread.sleep(forTimeInterval: 0.2)

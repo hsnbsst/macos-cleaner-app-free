@@ -6,11 +6,18 @@ private let monitorMint = Color(red: 0.19, green: 0.66, blue: 0.48)
 
 struct MonitorView: View {
     @ObservedObject var model: AppModel
+    @State private var hardware=false
     private var reading: SystemReading { model.system }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack { Text(L("Mac’ine bir bakış")).font(.headline); Spacer(); Text(L("3 saniyede bir")).font(.caption2).foregroundStyle(.secondary) }
+                Picker(L("İzleme görünümü"),selection:$hardware){
+                    Text(L("Genel")).tag(false)
+                    Text(L("Fanlar ve sıcaklıklar")).tag(true)
+                }.pickerStyle(.segmented)
+                if hardware { HardwareView(model:model,controller:model.fans) }
+                else {
                 LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 10) {
                     tile(L("CPU"), symbol: "cpu", value: reading.cpu.map { percent($0.used) } ?? "—", detail: L("Kullanım")) {
                         Sparkline(values: model.cpuHistory, color: monitorMint, maximum: 1).frame(height: 32)
@@ -59,6 +66,7 @@ struct MonitorView: View {
                     Text(L("RSS süreç başına yerleşik bellektir; paylaşılan sayfalar nedeniyle toplam bellekle birebir toplanmaz.")).font(.caption2).foregroundStyle(.secondary)
                     Button(L("Etkinlik Monitörü’nü aç")) { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app")) }.buttonStyle(.bordered)
                 }.panel()
+                }
             }.padding(.horizontal, 20).padding(.vertical, 10)
         }
     }

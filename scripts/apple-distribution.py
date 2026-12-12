@@ -52,6 +52,11 @@ def validate_app():
     details = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', str(app)], capture_output=True, text=True, check=True).stderr
     if 'Authority=Developer ID Application:' not in details or 'TeamIdentifier=' + team not in details or 'runtime' not in details or 'Timestamp=' not in details:
         raise RuntimeError('App must have a timestamped Developer ID signature, Hardened Runtime and expected team')
+    helper = app / 'Contents/Helpers/YerAcFanHelper'
+    helper_details = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', str(helper)], capture_output=True, text=True, check=True).stderr
+    if not all(value in helper_details for value in ('Identifier=com.kustasoft.yerac.fan-helper', 'Authority=Developer ID Application:', 'TeamIdentifier=' + team, 'runtime', 'Timestamp=')):
+        raise RuntimeError('Fan helper must share the Developer ID team, use its fixed identifier and Hardened Runtime')
+    run(['/usr/bin/lipo', str(helper), '-verify_arch', 'x86_64', 'arm64'])
     return app
 
 def notarize(path, label, max_seconds=1200):

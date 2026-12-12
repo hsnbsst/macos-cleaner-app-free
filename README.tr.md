@@ -8,6 +8,14 @@ Ayarlar bölümünden **Sistem / Türkçe / English** dili seçilebilir. İsteğ
 
 **Hakkında** bölümünde sürüm, [kustasoft.com](https://kustasoft.com), [info@kustasoft.com](mailto:info@kustasoft.com) ve kaynak kod bağlantıları bulunur.
 
+## Fanlar ve sıcaklıklar (1.5)
+
+**İzle → Fanlar ve sıcaklıklar** bölümünde sol/sağ fan RPM’si, hız çubukları, fabrika alt/üst sınırları, GPU adları ve okunabilen CPU, GPU, pil, kasa, hava akışı/soğutma ve bellek sıcaklıkları görünür. Ek sıcaklık sensörleri anahtar adlarıyla listelenir. Sensörler modele göre değişir; okunamayan ölçümler N/A gösterilir. Veriler yerel olarak, İzle açıkken üç saniyede bir okunur.
+
+Uyumlu Intel Mac’lerde **Sistem / Maksimum / Otomatik Maksimum** kontrolü isteğe bağlıdır. Önce imzalı uygulamayı Applications klasörüne kur, **Fan kontrolünü etkinleştir…** düğmesini kullan ve gerekiyorsa macOS Giriş Öğeleri ve Uzantılar bölümünde yardımcıyı onayla. Kurulum/güncelleme bu izni kendiliğinden açmaz. Otomatik Maksimum CPU 80 °C’de maksimuma geçer; 70 °C ve altında 30 saniye sonra sistem yönetimine döner. Mod kaydedilmez; bağlantı kaybı, uyku ve süresi dolan kalp atışı sistem moduna dönüş ister. Kullanıcı tanımlı/düşük RPM ayarı yoktur. Maksimum mod ses ve güç tüketimini artırabilir.
+
+**Apple Silicon fan kontrolü bu sürümde kapalıdır; erişilebilen RPM ve sıcaklıklar okunabilir.** Sensör etiketleri fiziksel konum/çekirdek sayısı veya arıza garantisi değildir. Geliştirme Mac’inde gerçek değerler yalnız okunarak doğrulandı; fiziksel fan hızı değişimi denenmedi. Yazma ve güvenlik senaryoları sahte donanımla test edildi. Teknik ayrıntılar, izinler ve kurtarma sınırları: [FANS.md](FANS.md).
+
 ## Çalıştırma
 
 `Dist/Yer Aç.app` dosyasını aç. Uygulamalar klasörüne taşıyabilirsin. Menü çubuğunda boş disk alanı görünür. Panelde **Tara → öğeleri seç → Seçilenleri temizle** yolunu kullan. Silme öncesinde son bir özet ve onay gösterilir. Kendi kendine temizlik yapmaz.

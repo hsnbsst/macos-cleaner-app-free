@@ -9,7 +9,8 @@ STATE="$DIST/notarization"
 mkdir -p "$STATE"
 python3 scripts/apple-distribution.py check --identity-only
 # Preserve the exact submitted pre-staple archive so pending submissions can resume.
-YERAC_BINARY_SHA="$(shasum -a 256 "$APP/Contents/MacOS/YerAc" | cut -d ' ' -f 1)"
+# Include helper, Info.plist and signed resources; a helper-only change needs a fresh submission.
+YERAC_BINARY_SHA="$(shasum -a 256 "$APP/Contents/MacOS/YerAc" "$APP/Contents/Helpers/YerAcFanHelper" "$APP/Contents/Info.plist" "$APP/Contents/_CodeSignature/CodeResources" | shasum -a 256 | cut -d ' ' -f 1)"
 if [ ! -f "$STATE/app-upload.zip" ] || [ ! -f "$STATE/app-input.sha256" ] || [ "$(cat "$STATE/app-input.sha256")" != "$YERAC_BINARY_SHA" ]; then
     rm -f -- "$STATE/app-upload.zip"
     /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$APP" "$STATE/app-upload.zip"

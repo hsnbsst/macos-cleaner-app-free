@@ -7,8 +7,11 @@ let package = Package(
     products: [.executable(name: "YerAc", targets: ["YerAc"])],
     dependencies: [.package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1")],
     targets: [
-        .target(name: "YerAcCore"),
-        .executableTarget(name: "YerAc", dependencies: ["YerAcCore", .product(name: "Sparkle", package: "Sparkle")],
+        .target(name: "CSMC", linkerSettings: [.linkedFramework("IOKit")]),
+        .target(name: "YerAcCore", dependencies: ["CSMC"]),
+        .target(name: "FanIPC"),
+        .executableTarget(name: "YerAcFanHelper", dependencies: ["YerAcCore", "FanIPC", "CSMC"]),
+        .executableTarget(name: "YerAc", dependencies: ["YerAcCore", "FanIPC", .product(name: "Sparkle", package: "Sparkle")],
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
         .testTarget(name: "YerAcCoreTests", dependencies: ["YerAcCore"])
     ],
