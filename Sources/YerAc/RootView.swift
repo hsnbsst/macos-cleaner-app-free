@@ -32,7 +32,7 @@ struct RootView: View {
                 case 5: TrashView(model: model)
                 case 6: ReviewView(model: model)
                 case 7: AnalysisView(model:model,controller:model.analysis)
-                case 8: NetworkView(controller:model.network)
+                case 8: NetworkView(controller:model.network,profiles:model.profiles)
                 default: cleaning
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -264,7 +264,7 @@ struct RootView: View {
                     Text(L("KustaSoft tarafından geliştirildi")).font(.callout.weight(.medium)).foregroundStyle(mint)
                     Text(L("macOS için ücretsiz, yerel çalışan temizlik aracı.")).font(.caption).foregroundStyle(.secondary)
                     UpdateCheckButton(updater: model.updates, blocked: model.busy || !model.canUpdate)
-                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.7.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))
+                    Text(L("Sürüm %@ (%@)", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0.0", Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 0) {

@@ -8,7 +8,7 @@ A small native macOS menu bar app to monitor disk space and system activity, cle
 
 - [Disk map, folder growth comparisons and duplicate review](ANALYSIS.md). Selected duplicates go to Trash, with a retained copy.
 - Folder exclusions, optional cleanup reminder notifications and named fan presets.
-- [Optional outbound app firewall](NETWORK.md): connection metadata, app allow/block, destination rules, temporary allowances and pause. Requires explicit macOS system extension/filter approval. No packet payload inspection. A separate three-column workspace adds app search, rule editing and a live speed chart that works with the filter off. Delayed identity checks allow traffic; an unresponsive extension causes Yer Aç to disable its own filter.
+- [Optional app firewall](NETWORK.md): Monitor only, Silent and Ask modes; app and destination rules, temporary allowances, inbound rules, optional blocklists, profiles with optional Wi-Fi switching, a review queue and a country view. Connection metadata stays on this Mac; no packet payloads are inspected. Requires explicit macOS system extension/filter approval. Delayed identity checks allow traffic; an unresponsive extension causes Yer Aç to disable its own filter. The [network workspace](NETWORK-UI.md) includes search, grouping, a live speed chart that works with the filter off, and a detachable control panel.
 
 ## Install and use
 

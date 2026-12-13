@@ -6,7 +6,7 @@ macOS 14 ve sonrası için, Türkçe ve İngilizce kullanılabilen menü çubuğ
 
 - [Disk haritası, klasör büyümesi karşılaştırması ve yinelenen dosya inceleme](ANALYSIS.md). Yalnız seçilen kopyalar Çöp’e taşınır; en az bir kopya korunur.
 - Hariç tutulan klasörler, isteğe bağlı temizlik hatırlatıcıları ve adlandırılmış fan profilleri.
-- [İsteğe bağlı uygulama ağ filtresi](NETWORK.md): giden bağlantılar, uygulama/ hedef bazında engelleme, geçici izin ve duraklatma. macOS uzantı/filtre onayı gerekir. Paket içeriği incelenmez. Ayrı üç sütunlu ağ merkezi, uygulama araması, kural düzenleme ve filtre kapalıyken de çalışan canlı hız grafiği içerir. Kimlik kontrolü gecikirse bağlantı açık bırakılır; uzantı yanıt vermezse Yer Aç kendi filtresini kapatır.
+- [İsteğe bağlı uygulama ağ filtresi](NETWORK.md): Yalnız izle, Sessiz mod ve Sor modu; uygulama ve hedef kuralları, geçici izinler, gelen kurallar, isteğe bağlı engelleme listeleri, Wi-Fi ağına göre geçen profiller, gözden geçirme kuyruğu ve ülke görünümü. Yalnız bağlantı bilgisi bu Mac’te tutulur; paket içeriği incelenmez. macOS uzantı/filtre onayı gerekir. Kimlik kontrolü gecikirse bağlantı açık bırakılır; uzantı yanıt vermezse Yer Aç kendi filtresini kapatır. [Ağ merkezi](NETWORK-UI.md) arama, gruplama, filtre kapalıyken de çalışan canlı hız grafiği ve ayrılabilir kontrol paneli içerir.
 
 ## Yeni özellikler
 

@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import Combine
 import Carbon
+import NetworkCore
 import YerAcCore
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -14,7 +15,9 @@ import YerAcCore
         let icon=NSImage(systemSymbolName:"externaldrive.fill.badge.checkmark",accessibilityDescription:"Yer Aç")!;icon.isTemplate=true;return icon
     }()
     private var timer: Timer?
-    private lazy var networkWindow=NetworkWindow(controller:model.network)
+    private lazy var networkWindow=NetworkWindow(controller:model.network,lists:model.lists,profiles:model.profiles,geo:model.geo)
+    private lazy var promptWindow=NetworkPromptWindow(controller:model.network)
+    private lazy var controlPanel=NetworkControlPanelWindow(controller:model.network,profiles:model.profiles)
     private var subscriptions = Set<AnyCancellable>()
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let identifier = Bundle.main.bundleIdentifier,
@@ -26,10 +29,16 @@ import YerAcCore
         model.updates.$sessionActive.assign(to: &model.$updateBusy)
         model.updates.start()
         model.network.refresh()
+        model.network.blocklist={[weak model] in model?.lists.merged ?? NetworkBlocklist(name:"")}
+        model.lists.onChange={[weak model] in model?.network.pushBlocklist(force:true)}
+        model.network.rulesChanged={[weak model] rules in model?.profiles.store(rules)}
         model.network.openWorkspace={ [weak self] in self?.popover.performClose(nil);self?.networkWindow.show() }
+        model.network.openControlPanel={ [weak self] in self?.popover.performClose(nil);self?.controlPanel.show() }
         model.network.trafficChanged={ [weak self] in self?.refreshStatus() }
+        model.network.showPrompt={ [weak self] prompt in self?.promptWindow.show(prompt) }
         model.analysis.objectWillChange.sink{[weak model] _ in model?.objectWillChange.send()}.store(in:&subscriptions)
         model.network.objectWillChange.sink{[weak model] _ in model?.objectWillChange.send()}.store(in:&subscriptions)
+        model.profiles.objectWillChange.sink{[weak model] _ in model?.objectWillChange.send()}.store(in:&subscriptions)
         NSApp.setActivationPolicy(.accessory)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.target = self; status.button?.action = #selector(toggle)
@@ -45,6 +54,7 @@ import YerAcCore
         refreshStatus()
         model.updateMenuHardware()
         if model.menuNetworkRates{model.network.sampleTraffic()}
+        controlPanel.restoreIfOpen()
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.model.updateDisk()
@@ -52,7 +62,7 @@ import YerAcCore
                 self?.model.fans.pulse()
                 if let self {
                     if self.model.network.enabled || self.model.network.workspaceVisible || (self.popover.isShown && self.model.page==8){self.model.network.refresh()}
-                    if self.model.network.workspaceVisible || self.model.menuNetworkRates || (self.popover.isShown && self.model.page==8){self.model.network.sampleTraffic()}
+                    if self.model.network.workspaceVisible || self.model.network.panelVisible || self.model.menuNetworkRates || (self.popover.isShown && self.model.page==8){self.model.network.sampleTraffic()}
                 }
                 if self?.popover.isShown == true, self?.model.page == 4 { self?.model.updateSystem() }
                 else {self?.model.updateMenuHardware()}

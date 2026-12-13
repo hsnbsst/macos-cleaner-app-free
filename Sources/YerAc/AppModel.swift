@@ -13,6 +13,9 @@ import YerAcCore
     let updates = UpdateController()
     let analysis=AnalysisController()
     let network=NetworkController()
+    let lists=NetworkListsController()
+    let geo=NetworkGeoController()
+    lazy var profiles=NetworkProfilesController(network:network)
     let reminders=ReminderController()
     @Published var excludedPaths=UserDefaults.standard.stringArray(forKey:"excludedPaths") ?? [] {
         didSet{UserDefaults.standard.set(Array(excludedPaths.prefix(128)),forKey:"excludedPaths");items=[];selected=[];hasScanned=false;clearReview();trashSnapshot=nil;trashSelected=[];analysis.invalidate()}

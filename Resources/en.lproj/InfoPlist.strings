@@ -2,4 +2,7 @@
 "NSDocumentsFolderUsageDescription" = "To find build outputs and files you choose to review in selected folders.";
 "NSDownloadsFolderUsageDescription" = "To find build outputs and files you choose to review in selected folders.";
 
+"NSLocationUsageDescription" = "Yer Aç reads the current Wi-Fi network name only to switch network profiles automatically. Location is not stored or sent.";
+"NSLocationWhenInUseUsageDescription" = "Yer Aç reads the current Wi-Fi network name only to switch network profiles automatically. Location is not stored or sent.";
+
 "NSSystemExtensionUsageDescription" = "An optional network filter to monitor and block outbound connections for apps you choose.";

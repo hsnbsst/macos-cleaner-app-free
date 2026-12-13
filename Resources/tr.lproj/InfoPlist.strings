@@ -2,4 +2,7 @@
 "NSDocumentsFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
 "NSDownloadsFolderUsageDescription" = "Seçtiğin klasörlerdeki derleme çıktılarını ve incelemek istediğin dosyaları bulmak için.";
 
+"NSLocationUsageDescription" = "Yer Aç, ağ profillerini otomatik değiştirmek için yalnız geçerli Wi-Fi ağının adını okur. Konum bilgisi saklanmaz ve gönderilmez.";
+"NSLocationWhenInUseUsageDescription" = "Yer Aç, ağ profillerini otomatik değiştirmek için yalnız geçerli Wi-Fi ağının adını okur. Konum bilgisi saklanmaz ve gönderilmez.";
+
 "NSSystemExtensionUsageDescription" = "Seçtiğin uygulamaların giden ağ bağlantılarını izlemek ve engellemek için isteğe bağlı ağ filtresi.";

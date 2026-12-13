@@ -11,9 +11,9 @@
 	<key>CFBundleDisplayName</key>
 	<string>Yer Aç</string>
 	<key>CFBundleVersion</key>
-	<string>16</string>
+	<string>24</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.7.0</string>
+	<string>2.0.0</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleIconFile</key>
@@ -63,6 +63,10 @@
 	<true/>
 	<key>SUSignedFeedFailureExpirationInterval</key>
 	<integer>0</integer>
+	<key>NSLocationUsageDescription</key>
+	<string>Yer Aç reads the current Wi-Fi network name only to switch network profiles automatically. Location is not stored or sent.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Yer Aç reads the current Wi-Fi network name only to switch network profiles automatically. Location is not stored or sent.</string>
 	<key>NSSystemExtensionUsageDescription</key>
 	<string>Yer Aç, seçtiğin uygulamaların giden ağ bağlantılarını izlemek ve engellemek için isteğe bağlı ağ filtresi kullanır.</string>
 </dict>
