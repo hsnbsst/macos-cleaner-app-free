@@ -85,8 +85,15 @@ struct RootView: View {
     }
     private func tab(_ title: String, symbol: String, page: Int) -> some View {
         Button { model.page = page } label: {
-            VStack(spacing: 4) { Image(systemName: symbol); Text(title) }.font(.system(size: 11, weight: .medium)).frame(maxWidth: .infinity).padding(.vertical, 7)
-                .background(model.page == page ? mint.opacity(0.13) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+            VStack(spacing: 4) {
+                Image(systemName: symbol)
+                Text(title)
+            }
+            .font(.system(size: 11, weight: .medium))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 7)
+            .background(model.page == page ? mint.opacity(0.13) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(Rectangle())
         }.buttonStyle(.plain).foregroundStyle(model.page == page ? mint : .secondary)
     }
     private var cleaning: some View {

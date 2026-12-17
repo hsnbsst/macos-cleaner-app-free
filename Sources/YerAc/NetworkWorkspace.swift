@@ -53,7 +53,25 @@ struct NetworkWorkspace:View {
         VStack(alignment:.leading,spacing:24){
             HStack(spacing:10){Image(systemName:"network.badge.shield.half.filled").font(.system(size:27)).foregroundStyle(NetworkTheme.accent);VStack(alignment:.leading,spacing:2){Text("Yer Aç").font(.system(size:18,weight:.semibold,design:.rounded));Text(L("Ağ merkezi")).font(.caption).foregroundStyle(.secondary)}}.padding(.top,16)
             VStack(spacing:5){ForEach(NetworkSection.allCases,id:\.rawValue){item in
-                Button{section=item;selected=nil}label:{HStack(spacing:10){Image(systemName:item.symbol).frame(width:18);Text(item.title).lineLimit(1).layoutPriority(1);Spacer();if let count=count(item){Text("\(count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)}}.font(.system(size:12,weight:section==item ? .semibold:.regular)).padding(.horizontal,10).frame(height:36).background(section==item ? NetworkTheme.accent.opacity(0.13):.clear,in:RoundedRectangle(cornerRadius:8))}.buttonStyle(.plain)
+                Button {
+                    section = item
+                    selected = nil
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: item.symbol).frame(width: 18)
+                        Text(item.title).lineLimit(1).layoutPriority(1)
+                        Spacer()
+                        if let count = count(item) {
+                            Text("\(count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.system(size: 12, weight: section == item ? .semibold : .regular))
+                    .padding(.horizontal, 10)
+                    .frame(height: 36)
+                    .background(section == item ? NetworkTheme.accent.opacity(0.13) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }}
             Spacer()
             VStack(alignment:.leading,spacing:8){NetworkBadge(title:controller.enabled ? controller.mode.badge:L("Filtre kapalı"),symbol:controller.enabled ? "checkmark.shield":"shield.slash",color:controller.enabled ? NetworkTheme.accent:.secondary);Text(L("Verilerin bu Mac’te kalır.")).font(.caption2).foregroundStyle(.secondary)}
